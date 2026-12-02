@@ -22,6 +22,8 @@ self.addEventListener("install", event => {
       const url = absolute(path);
       const response = await fetch(new Request(url, { cache: "reload" }));
       if (!response.ok) throw new Error("Could not refresh " + path + ": " + response.status);
+      // Remove older query-string variants too; fetch handling uses ignoreSearch.
+      await cache.delete(url, { ignoreSearch: true });
       await cache.put(url, response);
     }));
     await self.skipWaiting();
