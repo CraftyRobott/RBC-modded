@@ -3,7 +3,7 @@
   "name": "Retro Bowl College",
   "short_name": "Retro Bowl",
   "description": "Offline-playable Retro Bowl College",
-  "start_url": "./",
+  "start_url": "./?install=1",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
