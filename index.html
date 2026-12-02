@@ -68,8 +68,6 @@
   async function refresh() {
     try {
       await swReady;
-      const controller = navigator.serviceWorker.controller;
-      if (!controller) { await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true})); }
       const reg = await navigator.serviceWorker.ready;
       const worker = reg.active;
       const channel = new MessageChannel();
@@ -94,7 +92,6 @@
     download.disabled = true; $("status").textContent = "Downloading game files…"; $("message").textContent = "Please keep this page open.";
     try {
       await swReady;
-      if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}));
       const reg = await navigator.serviceWorker.ready;
       const channel = new MessageChannel();
       channel.port1.onmessage = event => {
