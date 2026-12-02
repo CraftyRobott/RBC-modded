@@ -1,4 +1,4 @@
-/* Retro Bowl College field switcher — team, bowl, championship and neutral fields.
+﻿/* Retro Bowl College field switcher â€” team, bowl, championship and neutral fields.
  * Reads html5game/v2/lookup.csv (tab separated).
  * Normal team rows: 32 / team name / file.png
  * Competition rows: bowl:6002 / championship name / file.png
@@ -6,7 +6,7 @@
  * Generic neutral row: neutral / Neutral Site / _basic.png
  * Team colors are exclusively lookup.csv columns "color" and "color2".
  * No legacy helmet/shirt columns are read or required.
- * All files live in html5game/fields/ and must match the atlas size.
+ * Field atlases, endzones and overlays are loaded locally from html5game/fields/.
  */
 (async () => {
   if (window.__RBCFieldSwitcherLoaded) {
@@ -38,8 +38,8 @@
     return bootstrap.impl(...args);
   };
 
-  const ROOT = '/html5game/fields/';
-  const LOOKUP = '/html5game/v2/lookup.csv?v=d2-siac-fields-20261116';
+  const ROOT = 'html5game/fields/';
+  const LOOKUP = 'html5game/v2/lookup.csv?v=rbc-field-atlas-1';
   const OVERLAY_ROOT = ROOT + 'overlays/';
   const MUSIC_CITY_OVERLAY = 'musiccityendzones.png';
   const ROSE_BOWL_OVERLAY = 'rosebowlsidelines.png';
@@ -162,6 +162,7 @@
     let lastError;
     for (let attempt = 0; attempt < 2; attempt++) {
       const image = new Image();
+        image.crossOrigin = 'anonymous';
       try {
         await new Promise((resolve,reject) => {
           image.onload = resolve;
@@ -226,6 +227,7 @@
     if (!musicCityOverlayPromise) {
       musicCityOverlayPromise = (async () => {
         const image = new Image();
+        image.crossOrigin = 'anonymous';
         const url = OVERLAY_ROOT + encodeURIComponent(MUSIC_CITY_OVERLAY);
         image.src = url;
         await new Promise((resolve, reject) => {
@@ -255,6 +257,7 @@
     if (!bowlImages.has(url)) {
       const promise = (async () => {
         const image = new Image();
+        image.crossOrigin = 'anonymous';
         image.src = url;
         await new Promise((resolve, reject) => {
           if (image.complete && image.naturalWidth) resolve();
@@ -949,7 +952,7 @@
       if (request !== latestRequest) return null;
       uploadAtlas(img);
       activeKey = key;
-      console.log(`[Field] ${key} → ${file}`);
+      console.log(`[Field] ${key} â†’ ${file}`);
       return true;
     } catch (error) {
       console.error(`[Field] Failed to load ${file}`, error);
@@ -1041,7 +1044,7 @@
       if (!isVenueGame) {
         uploadAtlas(displayAtlas(background));
         activeKey = signature;
-        console.log(`[Field] Home field ${homeUid} → ${usedFile}`);
+        console.log(`[Field] Home field ${homeUid} â†’ ${usedFile}`);
         return;
       }
 
@@ -1273,3 +1276,4 @@
   window.__RBCFieldSwitcherLoaded = false;
   console.error('[Field] Field switcher initialization failed:', error);
 });
+
