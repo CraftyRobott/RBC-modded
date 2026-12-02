@@ -6,14 +6,13 @@
 <head>
     <script src="poki-sdk.js"></script>
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta charset="utf-8" />
-    <meta name="theme-color" content="#000000" />
-    <link rel="manifest" href="../manifest.json" />
 
     <!-- Builtin injector for disabling cache -->
-
+    <meta http-equiv="pragma" content="no-cache" />
 
     <!-- Set the title bar of the page -->
     <title>Retro Bowl College</title>
@@ -39,6 +38,25 @@
             margin: 0px;
             padding: 0px;
             border: 0px;
+        }
+
+        /* iPhone Mode gives the scaler a viewport-sized positioning surface.
+           The canvas itself is sized and centered by the integer-DPR scaler below. */
+        html.iphone-mode,
+        body.iphone-mode {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body.iphone-mode #gm4html5_div_id {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
         }
 
         :-webkit-full-screen #canvas {
@@ -114,8 +132,197 @@
         </canvas>
     </div>
 
+    <!-- Display-mode bridge used by the in-game Settings toggle. -->
+    <script>
+        window.__rbcIphoneMode = false;
+        window.__rbcSetDisplayMode = function (iphoneMode) {
+            window.__rbcIphoneMode = !!iphoneMode;
+            document.body.classList.toggle("iphone-mode", window.__rbcIphoneMode);
+            document.documentElement.classList.toggle("iphone-mode", window.__rbcIphoneMode);
+            if (window.__rbcIphoneMode && typeof window.__rbcApplyPixelPerfectScale === "function") {
+                window.__rbcApplyPixelPerfectScale();
+            } else if (!window.__rbcIphoneMode && typeof window.__rbcRestorePixelCanvas === "function") {
+                window.__rbcRestorePixelCanvas();
+            }
+        };
+    </script>
+
     <!-- Run the game code -->
     <script type="text/javascript" src="html5game/RetroBowl.js"></script>
+
+    <!-- Integer-DPR scaling and pointer mapping for the optional iPhone display mode. -->
+    <script>
+    (function () {
+        "use strict";
+
+        var TAG = "[RBC Pixel Scaling]";
+        var canvas = document.getElementById("canvas");
+        if (!canvas || window.__rbcPixelScalerInstalled) return;
+        if (typeof gml_Script_s_create_camera !== "function" ||
+            typeof display_get_gui_width !== "function" ||
+            typeof display_get_gui_height !== "function" ||
+            typeof window_set_size !== "function") {
+            console.error(TAG, "GameMaker scaling functions were unavailable; iPhone mode cannot be installed.");
+            return;
+        }
+
+        window.__rbcPixelScalerInstalled = true;
+        var originalCanvasStyle = canvas.getAttribute("style");
+        var originalCreateCamera = gml_Script_s_create_camera;
+        var originalMouseXToGUI = (typeof device_mouse_x_to_gui === "function") ? device_mouse_x_to_gui : null;
+        var originalMouseYToGUI = (typeof device_mouse_y_to_gui === "function") ? device_mouse_y_to_gui : null;
+
+        function restoreCanvas() {
+            if (originalCanvasStyle === null) canvas.removeAttribute("style");
+            else canvas.setAttribute("style", originalCanvasStyle);
+        }
+
+        function refreshGameMakerCanvasRect() {
+            if (typeof _ag === "function" && typeof _bg !== "undefined" && _bg) {
+                _ag(canvas, _bg);
+                _In1 = _bg.top;
+                _Jn1 = _bg.left;
+                _Kn1 = _bg.right;
+                _Ln1 = _bg.bottom;
+            }
+        }
+
+        function applyPixelPerfectScale() {
+            if (!window.__rbcIphoneMode) return;
+
+            var guiWidth = Number(display_get_gui_width());
+            var guiHeight = Number(display_get_gui_height());
+            var dpr = Number(window.devicePixelRatio) || 1;
+            var viewportWidth = Number(window.innerWidth) || document.documentElement.clientWidth;
+            var viewportHeight = Number(window.innerHeight) || document.documentElement.clientHeight;
+
+            if (!(guiWidth > 0) || !(guiHeight > 0) ||
+                !(viewportWidth > 0) || !(viewportHeight > 0)) return;
+
+            // Use an integer number of physical pixels per GameMaker GUI pixel.
+            var scale = Math.floor(Math.min(
+                viewportWidth * dpr / guiWidth,
+                viewportHeight * dpr / guiHeight
+            ));
+            scale = Math.max(1, scale);
+
+            var backingWidth = Math.round(guiWidth * scale);
+            var backingHeight = Math.round(guiHeight * scale);
+
+            // Keep the render target at the same integer-scaled dimensions.
+            window_set_size(backingWidth, backingHeight);
+            if (typeof surface_resize === "function" &&
+                typeof g_pBuiltIn !== "undefined" &&
+                g_pBuiltIn.application_surface !== undefined) {
+                surface_resize(g_pBuiltIn.application_surface, backingWidth, backingHeight);
+            }
+
+            // Fit the original game aspect ratio; never stretch or crop game content.
+            var aspect = guiWidth / guiHeight;
+            var viewportAspect = viewportWidth / viewportHeight;
+            var displayWidth;
+            var displayHeight;
+            if (viewportAspect > aspect) {
+                displayHeight = viewportHeight;
+                displayWidth = displayHeight * aspect;
+            } else {
+                displayWidth = viewportWidth;
+                displayHeight = displayWidth / aspect;
+            }
+
+            var style = canvas.style;
+            style.position = "absolute";
+            style.width = displayWidth + "px";
+            style.height = displayHeight + "px";
+            style.left = ((viewportWidth - displayWidth) / 2) + "px";
+            style.top = ((viewportHeight - displayHeight) / 2) + "px";
+            style.right = "auto";
+            style.bottom = "auto";
+            style.margin = "0";
+            style.padding = "0";
+            style.border = "0";
+            style.transform = "none";
+            style.maxWidth = "none";
+            style.maxHeight = "none";
+            style.imageRendering = "pixelated";
+            style.webkitImageRendering = "pixelated";
+            style.touchAction = "none";
+
+            refreshGameMakerCanvasRect();
+        }
+
+        window.__rbcApplyPixelPerfectScale = applyPixelPerfectScale;
+        window.__rbcRestorePixelCanvas = function () {
+            restoreCanvas();
+            refreshGameMakerCanvasRect();
+        };
+
+        // Reapply after GameMaker creates/resets its camera.
+        gml_Script_s_create_camera = function () {
+            var result = originalCreateCamera.apply(this, arguments);
+            if (window.__rbcIphoneMode) applyPixelPerfectScale();
+            return result;
+        };
+
+        function getDeviceCoordinate(device, axis) {
+            device = (typeof yyGetInt32 === "function") ? yyGetInt32(device) : (device | 0);
+            if (device === 0) {
+                if (axis === "x" && typeof _vg !== "undefined") return Number(_vg);
+                if (axis === "y" && typeof _wg !== "undefined") return Number(_wg);
+            }
+            if (typeof _og !== "undefined" && _og && _og[device]) {
+                var value = _og[device][axis];
+                if (typeof value === "number") return value;
+            }
+            return null;
+        }
+
+        if (originalMouseXToGUI) {
+            device_mouse_x_to_gui = function (device) {
+                if (!window.__rbcIphoneMode) return originalMouseXToGUI.apply(this, arguments);
+                var x = getDeviceCoordinate(device, "x");
+                var rect = canvas.getBoundingClientRect();
+                var width = Number(display_get_gui_width());
+                if (x === null || !(rect.width > 0) || !(width > 0)) {
+                    return originalMouseXToGUI.apply(this, arguments);
+                }
+                return Math.floor((x - rect.left) * width / rect.width);
+            };
+        }
+
+        if (originalMouseYToGUI) {
+            device_mouse_y_to_gui = function (device) {
+                if (!window.__rbcIphoneMode) return originalMouseYToGUI.apply(this, arguments);
+                var y = getDeviceCoordinate(device, "y");
+                var rect = canvas.getBoundingClientRect();
+                var height = Number(display_get_gui_height());
+                if (y === null || !(rect.height > 0) || !(height > 0)) {
+                    return originalMouseYToGUI.apply(this, arguments);
+                }
+                return Math.floor((y - rect.top) * height / rect.height);
+            };
+        }
+
+        window.addEventListener("resize", function () {
+            if (window.__rbcIphoneMode) applyPixelPerfectScale();
+        });
+        window.addEventListener("orientationchange", function () {
+            if (window.__rbcIphoneMode) applyPixelPerfectScale();
+        });
+        if (window.visualViewport && typeof window.visualViewport.addEventListener === "function") {
+            window.visualViewport.addEventListener("resize", function () {
+                if (window.__rbcIphoneMode) applyPixelPerfectScale();
+            });
+        }
+
+        canvas.style.imageRendering = "pixelated";
+        canvas.style.webkitImageRendering = "pixelated";
+        canvas.style.touchAction = "none";
+        console.log(TAG, "Installed; waiting for the saved display preference.");
+    })();
+    </script>
+
+    <script src="html5game/v2/screen-scaling.js"></script>
 
     <!-- Builtin injector for injecting runner path -->
 
@@ -145,15 +352,115 @@
     <!-- Builtin injector for injecting google analytics code -->
 
 
+    <!-- On-device layout diagnostics (no browser console required). -->
     <script>
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", function () {
-                navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(function (error) {
-                    console.warn("[Offline] Service worker registration failed:", error);
-                });
-            });
+    (function () {
+        "use strict";
+        if (window.__rbcLayoutDiagnosticsInstalled) return;
+        window.__rbcLayoutDiagnosticsInstalled = true;
+
+        var panel = document.createElement("div");
+        panel.id = "rbc-layout-diagnostics";
+        panel.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:2147483647;font:12px/1.35 monospace;color:#fff;pointer-events:auto;";
+        var toggle = document.createElement("button");
+        toggle.textContent = "LAYOUT DIAG";
+        toggle.style.cssText = "background:#111;color:#fff;border:2px solid #fff;padding:8px;font:bold 12px monospace;";
+        var box = document.createElement("div");
+        box.style.cssText = "display:none;width:min(94vw,560px);max-height:55vh;overflow:auto;background:rgba(0,0,0,.94);border:2px solid #fff;padding:8px;margin-top:4px;box-sizing:border-box;";
+        var status = document.createElement("div");
+        status.textContent = "Take one capture before a match and another after returning to the menu.";
+        status.style.cssText = "margin-bottom:6px;";
+        var actions = document.createElement("div");
+        actions.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;";
+        var capture = document.createElement("button");
+        capture.textContent = "CAPTURE";
+        var copy = document.createElement("button");
+        copy.textContent = "COPY REPORT";
+        var clear = document.createElement("button");
+        clear.textContent = "CLEAR";
+        [capture, copy, clear].forEach(function (b) {
+            b.style.cssText = "background:#222;color:#fff;border:1px solid #aaa;padding:7px;font:bold 11px monospace;";
+            actions.appendChild(b);
+        });
+        var output = document.createElement("textarea");
+        output.readOnly = true;
+        output.setAttribute("aria-label", "Layout diagnostic report");
+        output.style.cssText = "width:100%;height:190px;box-sizing:border-box;background:#080808;color:#9fef9f;border:1px solid #888;font:11px/1.3 monospace;white-space:pre;";
+
+        function safe(fn) {
+            try { var v = fn(); return (v === undefined ? "undefined" : v); }
+            catch (e) { return "ERR:" + (e && e.message ? e.message : String(e)); }
         }
+        function round(v) {
+            return (typeof v === "number" && isFinite(v)) ? Math.round(v * 100) / 100 : v;
+        }
+        function captureSnapshot() {
+            var canvas = document.getElementById("canvas");
+            var parent = canvas && canvas.parentElement;
+            var rect = canvas ? canvas.getBoundingClientRect() : null;
+            var cs = canvas ? window.getComputedStyle(canvas) : null;
+            var body = window.getComputedStyle(document.body);
+            var html = window.getComputedStyle(document.documentElement);
+            var data = {
+                capturedAt: new Date().toISOString(),
+                viewport: { innerWidth: window.innerWidth, innerHeight: window.innerHeight, dpr: window.devicePixelRatio, visualViewport: window.visualViewport ? { width: round(window.visualViewport.width), height: round(window.visualViewport.height), scale: window.visualViewport.scale, offsetLeft: window.visualViewport.offsetLeft, offsetTop: window.visualViewport.offsetTop } : "unavailable" },
+                screen: { width: screen.width, height: screen.height, availWidth: screen.availWidth, availHeight: screen.availHeight },
+                canvas: canvas ? {
+                    backing: { width: canvas.width, height: canvas.height },
+                    rect: { x: round(rect.x), y: round(rect.y), left: round(rect.left), top: round(rect.top), right: round(rect.right), bottom: round(rect.bottom), width: round(rect.width), height: round(rect.height) },
+                    inlineStyle: canvas.getAttribute("style"),
+                    computed: { position: cs.position, width: cs.width, height: cs.height, left: cs.left, top: cs.top, right: cs.right, bottom: cs.bottom, transform: cs.transform, margin: cs.margin, objectFit: cs.objectFit }
+                } : "canvas missing",
+                parent: parent ? { id: parent.id, className: parent.className, rect: (function(){var r=parent.getBoundingClientRect();return {x:round(r.x),y:round(r.y),width:round(r.width),height:round(r.height)};})(), computedWidth: window.getComputedStyle(parent).width, computedHeight: window.getComputedStyle(parent).height, position: window.getComputedStyle(parent).position, overflow: window.getComputedStyle(parent).overflow } : "no parent",
+                page: { bodyBackground: body.backgroundColor, bodyWidth: body.width, bodyHeight: body.height, bodyPosition: body.position, htmlBackground: html.backgroundColor, htmlWidth: html.width, htmlHeight: html.height, scrollX: window.scrollX, scrollY: window.scrollY },
+                gameMaker: {
+                    guiWidth: safe(function(){return display_get_gui_width();}),
+                    guiHeight: safe(function(){return display_get_gui_height();}),
+                    displayWidth: safe(function(){return display_get_width();}),
+                    displayHeight: safe(function(){return display_get_height();}),
+                    roomWidth: safe(function(){return g_pBuiltIn.room_width;}),
+                    roomHeight: safe(function(){return g_pBuiltIn.room_height;}),
+                    currentRoom: safe(function(){return g_pBuiltIn.get_current_room();}),
+                    applicationSurface: safe(function(){var s=g_pBuiltIn.application_surface;return s ? {width:s.width,height:s.height,id:s.id} : s;}),
+                    camera: safe(function(){var c=g_pBuiltIn.view_camera[0];return {x:camera_get_view_x(c),y:camera_get_view_y(c),width:camera_get_view_width(c),height:camera_get_view_height(c)};}),
+                    cameraObject: safe(function(){var o=instance_find(YYASSET_REF(0x00000063),0);return o ? {displayWidth:o.gmldisplay_width,displayHeight:o.gmldisplay_height,viewWidth:o.gmlview_width,viewHeight:o.gmlview_height,aspectRatio:o.gmlaspect_ratio,maxWindowScale:o.gmlmax_window_scale,zoom:o.gmlzoom} : "camera instance missing";}),
+                    windowSize: safe(function(){return {width:window_get_width(),height:window_get_height()};})
+                }
+            };
+            return JSON.stringify(data, null, 2);
+        }
+        toggle.addEventListener("click", function () {
+            box.style.display = box.style.display === "none" ? "block" : "none";
+        });
+        capture.addEventListener("click", function () {
+            var stamp = output.value ? output.value + "\n\n================ NEXT CAPTURE ================\n\n" : "";
+            output.value = stamp + captureSnapshot();
+            status.textContent = "Captured. Capture once before the match, then again after returning to the menu.";
+            output.scrollTop = output.scrollHeight;
+        });
+        copy.addEventListener("click", function () {
+            output.focus();
+            output.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) {}
+            status.textContent = ok ? "Report copied. Paste it into this chat." : "Text selected. Use Copy from the iPhone selection menu.";
+        });
+        clear.addEventListener("click", function () {
+            output.value = "";
+            status.textContent = "Cleared. Take a fresh before-match capture.";
+        });
+        actions.appendChild(capture);
+        actions.appendChild(copy);
+        actions.appendChild(clear);
+        box.appendChild(status);
+        box.appendChild(actions);
+        box.appendChild(output);
+        panel.appendChild(toggle);
+        panel.appendChild(box);
+        document.body.appendChild(panel);
+    })();
     </script>
+
 </body>
 
 </html>

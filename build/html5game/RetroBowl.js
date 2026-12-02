@@ -14941,6 +14941,8 @@ var JSON_game = {
         { x: 48, y: 232, index: 20, id: 100279, pCode: gml_RoomCC_rm_options_44_Create, pPreCreateCode: gml_RoomCC_rm_options_44_PreCreate, rotation: 0, scaleX: 2.454545497894287, scaleY: 1, imageSpeed: 1, imageIndex: 0, colour: 4294967295 },
         { x: 240, y: 184, index: 73, id: 100317, pCode: gml_RoomCC_rm_options_45_Create, pPreCreateCode: gml_RoomCC_rm_options_45_PreCreate, rotation: 0, scaleX: 1.5, scaleY: 2, imageSpeed: 1, imageIndex: 0, colour: 4294967295 },
         { x: 240, y: 168, index: 40, id: 100318, pCode: gml_RoomCC_rm_options_46_Create, pPreCreateCode: gml_RoomCC_rm_options_46_PreCreate, rotation: 0, scaleX: 1, scaleY: 1, imageSpeed: 1, imageIndex: 0, colour: 4294967295 },
+        { x: 241, y: 208, index: 73, id: 100832, pPreCreateCode: gml_RoomCC_rm_options_16_PreCreate, rotation: 0, scaleX: 1.5, scaleY: 2, imageSpeed: 1, imageIndex: 0, colour: 4294967295 },
+        { x: 392, y: 208, index: 40, id: 100833, pPreCreateCode: gml_RoomCC_rm_options_7_PreCreate, rotation: 0, scaleX: 1, scaleY: 1, imageSpeed: 1, imageIndex: 0, colour: 4294967295 },
       ],
       tiles: [],
       layers: [
@@ -14950,7 +14952,7 @@ var JSON_game = {
         { pName: "Links_Browser", id: 66, type: 2, depth: 300, x: 0, y: 0, hspeed: 0, vspeed: 0, visible: 1, effectEnabled: 1, effectType: "", effectProperties: [], icount: 3, iinstIDs: [100280, 100281, 100282] },
         { pName: "Instances_ConsoleBuild", id: 67, type: 2, depth: 400, x: 0, y: 0, hspeed: 0, vspeed: 0, visible: 0, effectEnabled: 1, effectType: "", effectProperties: [], icount: 6, iinstIDs: [100283, 100284, 100285, 100286, 100287, 100288] },
         { pName: "Instances_Box", id: 68, type: 2, depth: 500, x: 0, y: 0, hspeed: 0, vspeed: 0, visible: 0, effectEnabled: 1, effectType: "", effectProperties: [], icount: 1, iinstIDs: [100289] },
-        { pName: "Instances", id: 69, type: 2, depth: 600, x: 0, y: 0, hspeed: 0, vspeed: 0, visible: 1, effectEnabled: 1, effectType: "", effectProperties: [], icount: 29, iinstIDs: [100290, 100291, 100292, 100293, 100294, 100295, 100296, 100297, 100298, 100299, 100300, 100301, 100302, 100303, 100304, 100305, 100306, 100307, 100308, 100309, 100310, 100311, 100312, 100313, 100314, 100315, 100316, 100317, 100318] },
+        { pName: "Instances", id: 69, type: 2, depth: 600, x: 0, y: 0, hspeed: 0, vspeed: 0, visible: 1, effectEnabled: 1, effectType: "", effectProperties: [], icount: 31, iinstIDs: [100290, 100291, 100292, 100293, 100294, 100295, 100296, 100297, 100298, 100299, 100300, 100301, 100302, 100303, 100304, 100305, 100306, 100307, 100308, 100309, 100310, 100311, 100312, 100313, 100314, 100315, 100316, 100317, 100318, 100832, 100833] },
         { pName: "Background", id: 70, type: 1, depth: 700, x: 0, y: 0, hspeed: 0, vspeed: 0, visible: 1, effectEnabled: 1, effectType: "", effectProperties: [], bvisible: true, bforeground: false, bindex: -1, bhtiled: false, bvtiled: false, bstretch: false, bblend: -499648, bimage_index: 0, bimage_speed: 15 },
       ],
     },
@@ -34586,7 +34588,18 @@ function gml_Script_btn_click_OptionsZoom(_inst, _other) {
         if (!__yy__v432.hasOwnProperty(__yy__v433)) continue;
         var __yy__v434 = __yy__v432[__yy__v433];
         {
-          ds_map_set(__yy__v434.gmlmap_options, "op_zoom", !yyGetBool(ds_map_find_value(__yy__v434.gmlmap_options, "op_zoom")));
+          if (yyfequal(_inst.id, 100833)) {
+            var gml_iphone_mode = !yyGetBool(ds_map_find_value(__yy__v434.gmlmap_options, "op_iphone_mode"));
+            ds_map_set(__yy__v434.gmlmap_options, "op_iphone_mode", gml_iphone_mode);
+            __yy__v434.gmlcanvaswidth = -1;
+            __yy__v434.gmlcanvasheight = -1;
+            if (typeof window !== "undefined" && typeof window.__rbcSetDisplayMode === "function") {
+              window.__rbcSetDisplayMode(gml_iphone_mode);
+            }
+            gml_Script_s_save_options(__yy__v434, _inst);
+          } else {
+            ds_map_set(__yy__v434.gmlmap_options, "op_zoom", !yyGetBool(ds_map_find_value(__yy__v434.gmlmap_options, "op_zoom")));
+          }
           gml_Script_s_update_options(__yy__v434, _inst);
         }
       }
@@ -34626,10 +34639,12 @@ function gml_Script_btn_click_OptionsMatchLength(_inst, _other) {
         if (!__yy__v438.hasOwnProperty(__yy__v439)) continue;
         var __yy__v440 = __yy__v438[__yy__v439];
         {
-          __yy__v440.gmlop_matchlength = yyfplus(__yy_gml_errCheck(__yy__v440.gmlop_matchlength), 1);
-          if (yyfgreater(__yy__v440.gmlop_matchlength, 1)) {
-            __yy__v440.gmlop_matchlength = -1;
+          var gml_match_length_options = [-2, -1.5, -1, 0, 1, 2, 3, 8];
+          var gml_match_length_index = gml_match_length_options.indexOf(__yy__v440.gmlop_matchlength);
+          if (gml_match_length_index < 0) {
+            gml_match_length_index = 3;
           }
+          __yy__v440.gmlop_matchlength = gml_match_length_options[(gml_match_length_index + 1) % gml_match_length_options.length];
           gml_Script_s_update_options(__yy__v440, _inst);
         }
       }
@@ -34644,10 +34659,13 @@ function gml_Script_btn_click_OptionsMatchLength_Exh(_inst, _other) {
         if (!__yy__v441.hasOwnProperty(__yy__v442)) continue;
         var __yy__v443 = __yy__v441[__yy__v442];
         {
-          ds_map_set(__yy__v443.gmlmap_options, "exh_op_matchlength", yyfplus(__yy_gml_errCheck(real(ds_map_find_value(__yy__v443.gmlmap_options, "exh_op_matchlength"))), 1));
-          if (yyfgreater(ds_map_find_value(__yy__v443.gmlmap_options, "exh_op_matchlength"), 1)) {
-            ds_map_set(__yy__v443.gmlmap_options, "exh_op_matchlength", -1);
+          var gml_match_length_options = [-2, -1.5, -1, 0, 1, 2, 3, 8];
+          var gml_current_match_length = real(ds_map_find_value(__yy__v443.gmlmap_options, "exh_op_matchlength"));
+          var gml_match_length_index = gml_match_length_options.indexOf(gml_current_match_length);
+          if (gml_match_length_index < 0) {
+            gml_match_length_index = 3;
           }
+          ds_map_set(__yy__v443.gmlmap_options, "exh_op_matchlength", gml_match_length_options[(gml_match_length_index + 1) % gml_match_length_options.length]);
           gml_Script_s_update_options_exh(__yy__v443, _inst);
         }
       }
@@ -45172,6 +45190,7 @@ function gml_Script_s_create_map_options(_inst, _other) {
           ds_map_set(__yy__v804.gmlmap_options, "op_soundfx", 2);
           ds_map_set(__yy__v804.gmlmap_options, "done_review_reward", 0);
           ds_map_set(__yy__v804.gmlmap_options, "op_zoom", 1);
+          ds_map_set(__yy__v804.gmlmap_options, "op_iphone_mode", 0);
           ds_map_set(__yy__v804.gmlmap_options, "op_music", 1);
           ds_map_set(__yy__v804.gmlmap_options, "op_credits_purchased", 0);
           ds_map_set(__yy__v804.gmlmap_options, "saveslot", -1);
@@ -45384,6 +45403,9 @@ function gml_Script_s_load_options(_inst, _other) {
           }
           if (yyGetBool(is_undefined(ds_map_find_value(__yy__v813.gmlmap_options, "op_zoom")))) {
             ds_map_set(__yy__v813.gmlmap_options, "op_zoom", 1);
+          }
+          if (yyGetBool(is_undefined(ds_map_find_value(__yy__v813.gmlmap_options, "op_iphone_mode")))) {
+            ds_map_set(__yy__v813.gmlmap_options, "op_iphone_mode", 0);
           }
           if (yyGetBool(is_undefined(ds_map_find_value(__yy__v813.gmlmap_options, "op_music")))) {
             ds_map_set(__yy__v813.gmlmap_options, "op_music", 1);
@@ -48607,29 +48629,26 @@ function gml_Script_s_update_options_exh(_inst, _other) {
         break;
       }
     }
-    var ___sw594___ = ds_map_find_value(yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlmap_options, "exh_op_matchlength");
-    var ___swc595___ = -1;
-    if (yyCompareVal(___sw594___, -1, g_GMLMathEpsilon, false) == 0) {
-      ___swc595___ = 0;
-    } else if (yyCompareVal(___sw594___, 0, g_GMLMathEpsilon, false) == 0) {
-      ___swc595___ = 1;
-    } else if (yyCompareVal(___sw594___, 1, g_GMLMathEpsilon, false) == 0) {
-      ___swc595___ = 2;
+    var gml_exh_match_length_display = ds_map_find_value(yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlmap_options, "exh_op_matchlength");
+    var gml_exh_match_length_label = "2m";
+    if (yyfequal(gml_exh_match_length_display, -2)) {
+      gml_exh_match_length_label = "1s";
+    } else if (yyfequal(gml_exh_match_length_display, -1.5)) {
+      gml_exh_match_length_label = "30s";
+    } else if (yyfequal(gml_exh_match_length_display, -1)) {
+      gml_exh_match_length_label = "1m";
+    } else if (yyfequal(gml_exh_match_length_display, 0)) {
+      gml_exh_match_length_label = "2m";
+    } else if (yyfequal(gml_exh_match_length_display, 1)) {
+      gml_exh_match_length_label = "3m";
+    } else if (yyfequal(gml_exh_match_length_display, 2)) {
+      gml_exh_match_length_label = "4m";
+    } else if (yyfequal(gml_exh_match_length_display, 3)) {
+      gml_exh_match_length_label = "5m";
+    } else if (yyfequal(gml_exh_match_length_display, 8)) {
+      gml_exh_match_length_label = "10m";
     }
-    switch (___swc595___) {
-      case 0: {
-        yyInst(_inst, _other, 100809).gmltext = gml_Script_s_str(_inst, _other, "ui_min1");
-        break;
-      }
-      case 1: {
-        yyInst(_inst, _other, 100809).gmltext = gml_Script_s_str(_inst, _other, "ui_min2");
-        break;
-      }
-      case 2: {
-        yyInst(_inst, _other, 100809).gmltext = gml_Script_s_str(_inst, _other, "ui_min3");
-        break;
-      }
-    }
+    yyInst(_inst, _other, 100809).gmltext = gml_exh_match_length_label;
     var ___sw596___ = ds_map_find_value(yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlmap_options, "exh_op_kickoffs");
     var ___swc597___ = -1;
     if (yyCompareVal(___sw596___, false, g_GMLMathEpsilon, false) == 0 || yyCompareVal(___sw596___, "false", g_GMLMathEpsilon, false) == 0) {
@@ -53962,8 +53981,85 @@ function gml_Script_s_create_camera(_inst, _other) {
           __yy__v993.gmlzoom = 2;
           __yy__v993.gmlaspect_ratio = yyfdivide(__yy_gml_errCheck(__yy__v993.gmldisplay_width), __yy_gml_errCheck(__yy__v993.gmldisplay_height));
           gml_Script_slog(__yy__v993, _inst, yyfplus("Aspect Ratio = ", __yy_gml_errCheck(string(__yy__v993.gmlaspect_ratio))));
+          // Keep the virtual GUI dimensions established when the camera was first
+          // created. GameMaker can call this again after returning from a match;
+          // on iOS Safari the reported display aspect ratio may then be wider than
+          // the original 480x270 layout, which would otherwise expand the GUI to
+          // 586x270 and shift fixed-position menu elements.
+          var gmlprevious_view_width = __yy__v993.gmlview_width;
+          var gmlprevious_view_height = __yy__v993.gmlview_height;
+          var gmlprevious_gui_width = display_get_gui_width();
+          var gmlprevious_gui_height = display_get_gui_height();
           __yy__v993.gmlview_height = 270;
           __yy__v993.gmlview_width = round(yyftime(__yy_gml_errCheck(__yy__v993.gmlview_height), __yy_gml_errCheck(__yy__v993.gmlaspect_ratio)));
+          if (yyGetBool(global.gmlbrowser)) {
+            // obj_game (asset 0x69) exists during a match. Keep the full device
+            // aspect ratio there, but preserve the original 16:9 GUI in menus.
+            var gmlmatch_active = false;
+            var gmlmatch_instances = GetWithArray(YYASSET_REF(0x00000069));
+            for (var gmlmatch_instance_key in gmlmatch_instances) {
+              if (!gmlmatch_instances.hasOwnProperty(gmlmatch_instance_key)) continue;
+              var gmlmatch_instance = gmlmatch_instances[gmlmatch_instance_key];
+              // The master/controller object persists into post-match rooms.
+              // Its state value 1 is the actual live-game state (also used by
+              // obj_camera Step_2), unlike simple instance existence.
+              if (yyGetBool(instance_exists(YYASSET_REF(0x00000073))) &&
+                  yyGetBool(instance_exists(YYASSET_REF(0x00000074))) &&
+                  (yyCompareVal(gmlmatch_instance.gmlstate, 1, g_GMLMathEpsilon, false) == 0 ||
+                   yyCompareVal(gmlmatch_instance.gmlstate, 2, g_GMLMathEpsilon, false) == 0 ||
+                   yyCompareVal(gmlmatch_instance.gmlstate, 3, g_GMLMathEpsilon, false) == 0)) {
+                gmlmatch_active = true;
+                break;
+              }
+            }
+
+            // A controller can remain alive while the post-match screen is displayed.
+            // These room-specific UI objects are definitive evidence that gameplay has ended.
+            if (yyGetBool(instance_exists(YYASSET_REF(0x00000092))) ||
+                yyGetBool(instance_exists(YYASSET_REF(0x00000004))) ||
+                yyGetBool(instance_exists(YYASSET_REF(0x00000000)))) {
+              // Latch menu mode after the post-match screen disappears.
+              global.gmlbrowser_match_layout_force_menu = true;
+            }
+            if (yyGetBool(global.gmlbrowser_match_layout_force_menu)) {
+              gmlmatch_active = false;
+            }
+
+            // Share the detected mode with obj_camera Step_2 so it can rebuild the GUI
+            // when gameplay starts or ends, even if the physical viewport is unchanged.
+            global.gmlbrowser_match_layout_active = gmlmatch_active;
+
+            // Camera instances can be destroyed and recreated during room transitions,
+            // so keep the menu dimensions globally rather than on the camera instance.
+            var gmlsaved_gui_width = global.gmlbrowser_gui_width;
+            var gmlsaved_gui_height = global.gmlbrowser_gui_height;
+            if (typeof gmlsaved_gui_width !== "number" || gmlsaved_gui_width <= 0 ||
+                typeof gmlsaved_gui_height !== "number" || gmlsaved_gui_height <= 0) {
+              if (typeof gmlprevious_view_width === "number" && gmlprevious_view_width > 0 &&
+                  typeof gmlprevious_view_height === "number" && gmlprevious_view_height > 0 &&
+                  !gmlmatch_active) {
+                gmlsaved_gui_width = gmlprevious_view_width;
+                gmlsaved_gui_height = gmlprevious_view_height;
+              } else if (typeof gmlprevious_gui_width === "number" && gmlprevious_gui_width > 0 &&
+                         typeof gmlprevious_gui_height === "number" && gmlprevious_gui_height > 0 &&
+                         !gmlmatch_active) {
+                gmlsaved_gui_width = gmlprevious_gui_width;
+                gmlsaved_gui_height = gmlprevious_gui_height;
+              } else {
+                // The game's original menu layout is 480x270 (16:9).
+                gmlsaved_gui_width = 480;
+                gmlsaved_gui_height = 270;
+              }
+              global.gmlbrowser_gui_width = gmlsaved_gui_width;
+              global.gmlbrowser_gui_height = gmlsaved_gui_height;
+            }
+
+            if (!gmlmatch_active) {
+              __yy__v993.gmlview_width = gmlsaved_gui_width;
+              __yy__v993.gmlview_height = gmlsaved_gui_height;
+              __yy__v993.gmlaspect_ratio = yyfdivide(__yy_gml_errCheck(gmlsaved_gui_width), __yy_gml_errCheck(gmlsaved_gui_height));
+            }
+          }
           if (yyGetBool(yyfbitand(__yy_gml_errCheck(__yy__v993.gmlview_width), 1))) {
             (g_yyPrePostObject__ = __yy__v993.gmlview_width), (__yy__v993.gmlview_width = g_yyPrePostObject__ instanceof Long ? __yy__v993.gmlview_width.add(1) : ++__yy__v993.gmlview_width), g_yyPrePostObject__;
           }
@@ -53981,7 +54077,13 @@ function gml_Script_s_create_camera(_inst, _other) {
             }
           }
           window_set_size(yyftime(__yy_gml_errCheck(__yy__v993.gmlview_width), __yy_gml_errCheck(__yy__v993.gmlmax_window_scale)), yyftime(__yy_gml_errCheck(__yy__v993.gmlview_height), __yy_gml_errCheck(__yy__v993.gmlmax_window_scale)));
-          display_set_gui_size(__yy__v993.gmlview_width, __yy__v993.gmlview_height);
+          // Menus use the original 480x270 layout. During a live match, use
+          // the aspect-ratio-adjusted dimensions so gameplay fills the device.
+          if (yyGetBool(global.gmlbrowser) && yyGetBool(gmlmatch_active)) {
+            display_set_gui_size(__yy__v993.gmlview_width, __yy__v993.gmlview_height);
+          } else {
+            display_set_gui_size(480, 270);
+          }
           __yy__v993.alarm = __yy_gml_array_check(__yy__v993.alarm, 2334367499);
           __yy__v993.alarm[__yy_gml_array_check_index_set(0)] = 1;
           surface_resize(g_pBuiltIn.application_surface, yyftime(__yy_gml_errCheck(__yy__v993.gmlview_width), __yy_gml_errCheck(__yy__v993.gmlmax_window_scale)), yyftime(__yy_gml_errCheck(__yy__v993.gmlview_height), __yy_gml_errCheck(__yy__v993.gmlmax_window_scale)));
@@ -54141,7 +54243,15 @@ function gml_Script_s_update_poki_scaling(_inst, _other) {
                 {
                   __yy__v996.gmlcanvaswidth = g_pBuiltIn.get_browser_width();
                   __yy__v996.gmlcanvasheight = g_pBuiltIn.get_browser_height();
-                  gml_Script_scale_canvas(__yy__v996, _inst, 480, 270, max(480, __yy__v996.gmlcanvaswidth), max(270, __yy__v996.gmlcanvasheight), true);
+                  if (yyGetBool(ds_map_find_value(__yy__v996.gmlmap_options, "op_iphone_mode"))) {
+                    // The host-page scaler owns iPhone backing resolution, canvas placement,
+                    // and pointer-coordinate conversion. Keep the game's 480x270 camera intact.
+                    if (typeof window !== "undefined" && typeof window.__rbcApplyPixelPerfectScale === "function") {
+                      window.__rbcApplyPixelPerfectScale();
+                    }
+                  } else {
+                    gml_Script_scale_canvas(__yy__v996, _inst, 480, 270, max(480, __yy__v996.gmlcanvaswidth), max(270, __yy__v996.gmlcanvasheight), true);
+                  }
                 }
               }
               return;
@@ -54920,29 +55030,32 @@ function gml_Script_s_update_options(_inst, _other) {
         break;
       }
     }
-    var ___sw816___ = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength;
-    var ___swc817___ = -1;
-    if (yyCompareVal(___sw816___, -1, g_GMLMathEpsilon, false) == 0) {
-      ___swc817___ = 0;
-    } else if (yyCompareVal(___sw816___, 0, g_GMLMathEpsilon, false) == 0) {
-      ___swc817___ = 1;
-    } else if (yyCompareVal(___sw816___, 1, g_GMLMathEpsilon, false) == 0) {
-      ___swc817___ = 2;
+    var gml_iphone_mode = yyGetBool(ds_map_find_value(yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlmap_options, "op_iphone_mode"));
+    if (gml_iphone_mode) {
+      yyInst(_inst, _other, 100833).gmltext = "iPhone";
+    } else {
+      yyInst(_inst, _other, 100833).gmltext = "Normal";
     }
-    switch (___swc817___) {
-      case 0: {
-        yyInst(_inst, _other, 100301).gmltext = gml_Script_s_str(_inst, _other, "ui_min1");
-        break;
-      }
-      case 1: {
-        yyInst(_inst, _other, 100301).gmltext = gml_Script_s_str(_inst, _other, "ui_min2");
-        break;
-      }
-      case 2: {
-        yyInst(_inst, _other, 100301).gmltext = gml_Script_s_str(_inst, _other, "ui_min3");
-        break;
-      }
+    var gml_match_length_display = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength;
+    var gml_match_length_label = "2m";
+    if (yyfequal(gml_match_length_display, -2)) {
+      gml_match_length_label = "1s";
+    } else if (yyfequal(gml_match_length_display, -1.5)) {
+      gml_match_length_label = "30s";
+    } else if (yyfequal(gml_match_length_display, -1)) {
+      gml_match_length_label = "1m";
+    } else if (yyfequal(gml_match_length_display, 0)) {
+      gml_match_length_label = "2m";
+    } else if (yyfequal(gml_match_length_display, 1)) {
+      gml_match_length_label = "3m";
+    } else if (yyfequal(gml_match_length_display, 2)) {
+      gml_match_length_label = "4m";
+    } else if (yyfequal(gml_match_length_display, 3)) {
+      gml_match_length_label = "5m";
+    } else if (yyfequal(gml_match_length_display, 8)) {
+      gml_match_length_label = "10m";
     }
+    yyInst(_inst, _other, 100301).gmltext = gml_match_length_label;
     var ___sw818___ = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_difficulty;
     var ___swc819___ = -1;
     if (yyCompareVal(___sw818___, 0, g_GMLMathEpsilon, false) == 0) {
@@ -59449,7 +59562,17 @@ function gml_Script_s_kick_ball(_inst, _other) {
     _inst.gmlroll = yyfplus(9, __yy_gml_errCheck(irandom(9)));
     _inst.gmlholder = -4;
     gml_Script_s_sound_kick(_inst, _other);
-    if (yyGetBool(gml_Script_s_is_kickoff(_inst, _other, false)) && yyGetBool(yyfequal(yyInst(_inst, _other, YYASSET_REF(0x00000069)).gmlquarter, 1)) && yyGetBool(yyfequal(yyInst(_inst, _other, YYASSET_REF(0x00000069)).gmlminutes, yyfplus(2, __yy_gml_errCheck(yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength))))) {
+    var gml_selected_match_length = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength;
+    var gml_initial_match_minutes = 2 + gml_selected_match_length;
+    var gml_initial_match_seconds = 0;
+    if (yyfequal(gml_selected_match_length, -2)) {
+      gml_initial_match_minutes = 0;
+      gml_initial_match_seconds = 1;
+    } else if (yyfequal(gml_selected_match_length, -1.5)) {
+      gml_initial_match_minutes = 0;
+      gml_initial_match_seconds = 30;
+    }
+    if (yyGetBool(gml_Script_s_is_kickoff(_inst, _other, false)) && yyGetBool(yyfequal(yyInst(_inst, _other, YYASSET_REF(0x00000069)).gmlquarter, 1)) && yyGetBool(yyfequal(yyInst(_inst, _other, YYASSET_REF(0x00000069)).gmlminutes, gml_initial_match_minutes)) && yyGetBool(yyfequal(yyInst(_inst, _other, YYASSET_REF(0x00000069)).gmlseconds, gml_initial_match_seconds))) {
       gml_Script_s_sound_audience_fg(_inst, _other);
     }
     if (yyfnotequal(yyInst(_inst, _other, YYASSET_REF(0x00000069)).gmltap_msg, "")) {
@@ -66814,8 +66937,17 @@ function gml_Script_s_update_commentary(_inst, _other) {
             var __yy__v1266 = __yy__v1264[__yy__v1265];
             {
               __yy__v1266.gmlskip_half = false;
-              __yy__v1266.gmlminutes = yyfplus(2, __yy_gml_errCheck(yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength));
-              __yy__v1266.gmlseconds = 0;
+              var gml_selected_match_length = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength;
+              if (yyfequal(gml_selected_match_length, -2)) {
+                __yy__v1266.gmlminutes = 0;
+                __yy__v1266.gmlseconds = 1;
+              } else if (yyfequal(gml_selected_match_length, -1.5)) {
+                __yy__v1266.gmlminutes = 0;
+                __yy__v1266.gmlseconds = 30;
+              } else {
+                __yy__v1266.gmlminutes = yyfplus(2, __yy_gml_errCheck(gml_selected_match_length));
+                __yy__v1266.gmlseconds = 0;
+              }
               __yy__v1266.gmltime_subtract = 0;
             }
           }
@@ -69460,7 +69592,16 @@ function gml_Script_s_seconds_remaining(_inst, _other) {
         {
           var gmlrsecs = yyfplus(__yy_gml_errCheck(yyftime(__yy_gml_errCheck(__yy__v1329.gmlminutes), 60)), __yy_gml_errCheck(__yy__v1329.gmlseconds));
           if (yyGetBool(yyfequal(__yy__v1329.gmlquarter, 1)) || yyGetBool(yyfequal(__yy__v1329.gmlquarter, 3))) {
-            gmlrsecs = yyfplus(gmlrsecs, yyftime(__yy_gml_errCheck(yyfplus(2, __yy_gml_errCheck(yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength))), 60));
+            var gml_selected_match_length = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength;
+            var gml_quarter_length_seconds = 0;
+            if (yyfequal(gml_selected_match_length, -2)) {
+              gml_quarter_length_seconds = 1;
+            } else if (yyfequal(gml_selected_match_length, -1.5)) {
+              gml_quarter_length_seconds = 30;
+            } else {
+              gml_quarter_length_seconds = yyftime(__yy_gml_errCheck(yyfplus(2, __yy_gml_errCheck(gml_selected_match_length))), 60);
+            }
+            gmlrsecs = yyfplus(gmlrsecs, gml_quarter_length_seconds);
           }
           return gmlrsecs;
         }
@@ -78216,28 +78357,20 @@ function gml_Script_s_get_match_rating(_inst, _other, argument0) {
         }
       }
     }
-    var ___sw1426___ = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength;
-    var ___swc1427___ = -1;
-    if (yyCompareVal(___sw1426___, -1, g_GMLMathEpsilon, false) == 0) {
-      ___swc1427___ = 0;
-    } else if (yyCompareVal(___sw1426___, 0, g_GMLMathEpsilon, false) == 0) {
-      ___swc1427___ = 1;
-    } else if (yyCompareVal(___sw1426___, 1, g_GMLMathEpsilon, false) == 0) {
-      ___swc1427___ = 2;
+    var gml_rating_match_length = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength;
+    var gml_rating_length_multiplier = 1;
+    if (yyfequal(gml_rating_match_length, -2) || yyfequal(gml_rating_match_length, -1.5) || yyfequal(gml_rating_match_length, -1)) {
+      gml_rating_length_multiplier = 1.33;
+    } else if (yyfequal(gml_rating_match_length, 1)) {
+      gml_rating_length_multiplier = 0.66;
+    } else if (yyfequal(gml_rating_match_length, 2)) {
+      gml_rating_length_multiplier = 0.5;
+    } else if (yyfequal(gml_rating_match_length, 3)) {
+      gml_rating_length_multiplier = 0.4;
+    } else if (yyfequal(gml_rating_match_length, 8)) {
+      gml_rating_length_multiplier = 0.2;
     }
-    switch (___swc1427___) {
-      case 0: {
-        gmlmrating = yyftime(gmlmrating, 1.33);
-        break;
-      }
-      case 1: {
-        break;
-      }
-      case 2: {
-        gmlmrating = yyftime(gmlmrating, 0.66);
-        break;
-      }
-    }
+    gmlmrating = yyftime(gmlmrating, gml_rating_length_multiplier);
     if (yyfgreaterequal(gmlmrating, 10)) {
       {
         if (yyGetBool(gml_Script_s_is_offensive_player(_inst, _other, argument0)) && yyGetBool(yyfgreater(ds_map_find_value(argument0, "stat_fumbles"), 0))) {
@@ -89983,6 +90116,9 @@ function gml_Script_s_startup(_inst, _other) {
     } else {
       gml_Script_s_create_map_options(_inst, _other);
     }
+    if (yyGetBool(global.gmlbrowser) && typeof window !== "undefined" && typeof window.__rbcSetDisplayMode === "function") {
+      window.__rbcSetDisplayMode(yyGetBool(ds_map_find_value(_inst.gmlmap_options, "op_iphone_mode")));
+    }
     _inst.gmlfr_mode = 0;
     _inst.gmlqb_mode = 0;
     _inst.gmlco_mode = 0;
@@ -99545,6 +99681,37 @@ function gml_Object_obj_camera_Step_2(_inst, _other) {
       }
     }
   }
+  // On mobile browsers the physical display size does not change when entering or
+  // leaving a match, but the GUI layout must switch between menu and gameplay modes.
+  if (yyGetBool(global.gmlbrowser)) {
+    var gmlmatch_layout_active_now = false;
+    var gmlmatch_layout_instances = GetWithArray(YYASSET_REF(0x00000069));
+    for (var gmlmatch_layout_key in gmlmatch_layout_instances) {
+      if (!gmlmatch_layout_instances.hasOwnProperty(gmlmatch_layout_key)) continue;
+      var gmlmatch_layout_instance = gmlmatch_layout_instances[gmlmatch_layout_key];
+      if (yyGetBool(instance_exists(YYASSET_REF(0x00000073))) &&
+          yyGetBool(instance_exists(YYASSET_REF(0x00000074))) &&
+          (yyCompareVal(gmlmatch_layout_instance.gmlstate, 1, g_GMLMathEpsilon, false) == 0 ||
+           yyCompareVal(gmlmatch_layout_instance.gmlstate, 2, g_GMLMathEpsilon, false) == 0 ||
+           yyCompareVal(gmlmatch_layout_instance.gmlstate, 3, g_GMLMathEpsilon, false) == 0)) {
+        gmlmatch_layout_active_now = true;
+        break;
+      }
+    }
+    // Post-match UI objects take precedence over a lingering gameplay controller.
+    if (yyGetBool(instance_exists(YYASSET_REF(0x00000092))) ||
+        yyGetBool(instance_exists(YYASSET_REF(0x00000004))) ||
+        yyGetBool(instance_exists(YYASSET_REF(0x00000000)))) {
+      global.gmlbrowser_match_layout_force_menu = true;
+    }
+    if (yyGetBool(global.gmlbrowser_match_layout_force_menu)) {
+      gmlmatch_layout_active_now = false;
+    }
+    if (typeof global.gmlbrowser_match_layout_active === "boolean" &&
+        global.gmlbrowser_match_layout_active !== gmlmatch_layout_active_now) {
+      gml_Script_s_create_camera(_inst, _other);
+    }
+  }
   var gml_cur_x = camera_get_view_x(g_pBuiltIn.view_camera[__yy_gml_array_check_index(0, g_pBuiltIn.view_camera)]);
   var gml_cur_y = camera_get_view_y(g_pBuiltIn.view_camera[__yy_gml_array_check_index(0, g_pBuiltIn.view_camera)]);
   var gml_x = gml_cur_x;
@@ -99900,6 +100067,8 @@ function gml_Object_obj_store_async_Other_66(_inst, _other) {
   }
 }
 function gml_Object_obj_controller_Create_0(_inst, _other) {
+  // A newly created controller marks the start of a fresh live match.
+  global.gmlbrowser_match_layout_force_menu = false;
   if (yyGetBool(global.gmlmobile_device)) {
     os_powersave_enable(false);
   }
@@ -99976,8 +100145,17 @@ function gml_Object_obj_controller_Create_0(_inst, _other) {
   _inst.gmldraw_pause_ui = true;
   _inst.gmlskip_half = false;
   _inst.gmlgametimer = 0;
-  _inst.gmlminutes = yyfplus(2, __yy_gml_errCheck(yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength));
-  _inst.gmlseconds = 0;
+  var gml_selected_match_length = yyInst(_inst, _other, YYASSET_REF(0x00000062)).gmlop_matchlength;
+  if (yyfequal(gml_selected_match_length, -2)) {
+    _inst.gmlminutes = 0;
+    _inst.gmlseconds = 1;
+  } else if (yyfequal(gml_selected_match_length, -1.5)) {
+    _inst.gmlminutes = 0;
+    _inst.gmlseconds = 30;
+  } else {
+    _inst.gmlminutes = yyfplus(2, __yy_gml_errCheck(gml_selected_match_length));
+    _inst.gmlseconds = 0;
+  }
   _inst.gmltime_subtract = 0;
   _inst.gmltd_time = 0;
   gml_Script_s_reset_match_stats(_inst, _other, false);
@@ -109569,7 +109747,11 @@ function gml_RoomCC_rm_options_15_PreCreate(_inst, _other) {
   _inst.gmlhalign = 2;
 }
 function gml_RoomCC_rm_options_16_PreCreate(_inst, _other) {
-  _inst.gmltext = gml_Script_s_str(_inst, _inst, "ui_Zoom");
+  if (yyfequal(_inst.id, 100832)) {
+    _inst.gmltext = "Display";
+  } else {
+    _inst.gmltext = gml_Script_s_str(_inst, _inst, "ui_Zoom");
+  }
   _inst.gmldraw_box = false;
   _inst.gmlhalign = 2;
 }
@@ -110114,6 +110296,18 @@ function gml_RoomCC_rm_profile_staff_22_PreCreate(_inst, _other) {
   _inst.gmltitle = gml_Script_s_str(_inst, _inst, "ui_TrainingRegime");
 }
 function gml_Room_rm_post_match_Create(_inst, _other) {
+  // A post-match room is an unambiguous end-of-game transition.
+  // Restore the original menu GUI immediately instead of relying on
+  // controller/player instances that may persist across room changes.
+  if (yyGetBool(global.gmlbrowser)) {
+    global.gmlbrowser_match_layout_force_menu = true;
+    global.gmlbrowser_match_layout_active = false;
+    display_set_gui_size(480, 270);
+    // Recalculate the canvas CSS rectangle for the restored 16:9 GUI.
+    if (typeof window.__rbcApplyPixelPerfectScale === "function") {
+      window.__rbcApplyPixelPerfectScale();
+    }
+  }
   layer_background_blend(layer_background_get_id(layer_get_id("Background")), global.gmlc_background);
 }
 function gml_RoomCC_rm_post_match_0_PreCreate(_inst, _other) {
@@ -110846,6 +111040,16 @@ function gml_RoomCC_rm_qb_life_19_PreCreate(_inst, _other) {
   _inst.gmldraw_box = false;
 }
 function gml_Room_rm_qb_post_match_Create(_inst, _other) {
+  // QB career games use their own post-match room.
+  if (yyGetBool(global.gmlbrowser)) {
+    global.gmlbrowser_match_layout_force_menu = true;
+    global.gmlbrowser_match_layout_active = false;
+    display_set_gui_size(480, 270);
+    // Recalculate the canvas CSS rectangle for the restored 16:9 GUI.
+    if (typeof window.__rbcApplyPixelPerfectScale === "function") {
+      window.__rbcApplyPixelPerfectScale();
+    }
+  }
   layer_background_blend(layer_background_get_id(layer_get_id("Background")), global.gmlc_background);
 }
 function gml_RoomCC_rm_qb_post_match_0_PreCreate(_inst, _other) {
@@ -111307,6 +111511,16 @@ function gml_RoomCC_rm_options_exh_9_PreCreate(_inst, _other) {
   _inst.gmlonClickAction = kgml_Script_btn_click_OptionsKickReturns_Exh;
 }
 function gml_Room_rm_exhibition_postmatch_Create(_inst, _other) {
+  // Exhibition games have a separate post-match room.
+  if (yyGetBool(global.gmlbrowser)) {
+    global.gmlbrowser_match_layout_force_menu = true;
+    global.gmlbrowser_match_layout_active = false;
+    display_set_gui_size(480, 270);
+    // Recalculate the canvas CSS rectangle for the restored 16:9 GUI.
+    if (typeof window.__rbcApplyPixelPerfectScale === "function") {
+      window.__rbcApplyPixelPerfectScale();
+    }
+  }
   layer_background_blend(layer_background_get_id(layer_get_id("Background")), global.gmlc_background);
 }
 function gml_RoomCC_rm_exhibition_postmatch_0_PreCreate(_inst, _other) {
@@ -218152,297 +218366,4 @@ function gml_Script_menu_framework_create_box(_inst, _other, objectRef, x, y,
   box.gmlcolour = opts.colour !== undefined ? opts.colour : 16777215;
   box.gmlalpha = opts.alpha !== undefined ? opts.alpha : 1;
   return box;
-}
-// ============================================================================
-// src/config/game_config.js
-//
-// Central configuration for Retro Bowl College.
-//
-// Edit values here to change screen size, rendering behavior, and canvas
-// dimensions WITHOUT touching the original GameMaker code.
-//
-// The build tool (tools/build.js) injects these values into:
-//   - JSON_game.js Options.xscreensize / yscreensize  (internal game resolution)
-//   - build/index.html canvas width / height          (display canvas size)
-//
-// These are ADDITIVE configuration values; they never rename or remove
-// original gml_* functions or JSON_game keys.
-// ============================================================================
-
-const GAME_CONFIG = {
-
-  // ----------------------------------------------------------------
-  // SCREEN SIZE / RESOLUTION
-  // ----------------------------------------------------------------
-  // Internal GameMaker logical resolution (the coordinate space the
-  // game draws into). Change this to resize the game world.
-  // Default: 480 x 270 (original Retro Bowl College internal res)
-  internalWidth:  480,
-  internalHeight: 270,
-
-  // Display canvas size (what the user sees on screen). Change this to
-  // resize the browser canvas. The game will be scaled to fit.
-  // Default: 853 x 480 (original Retro Bowl College display size)
-  canvasWidth:  853,
-  canvasHeight: 480,
-
-  // ----------------------------------------------------------------
-  // RENDERING BEHAVIOR
-  // ----------------------------------------------------------------
-  // Whether pixels are interpolated (smooth) or nearest-neighbor (pixelated).
-  // false = pixelated retro look (original), true = smooth.
-  interpolatePixels: false,
-
-  // WebGL rendering backend (1 = WebGL, 0 = Canvas 2D fallback).
-  webgl: 1,
-
-  // Whether the game can go fullscreen.
-  allowFullScreen: true,
-
-  // Initial fullscreen state.
-  fullScreen: false,
-
-  // Cursor visibility.
-  showCursor: true,
-
-  // Game speed (frames per second). Default 60.
-  gameSpeed: 60,
-
-  // ----------------------------------------------------------------
-  // DEBUG / LOGGING
-  // ----------------------------------------------------------------
-  debugMode: false,
-  displayErrors: false,
-  writeErrors: false,
-  abortErrors: false,
-  variableErrors: true,
-  outputDebugToConsole: true,
-};
-
-// Export for Node (build tool) and for the browser (game runtime).
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = GAME_CONFIG;
-}
-
-// Expose globally so the game runtime can read it if needed.
-if (typeof window !== 'undefined' && !window.RETRO_BOWL_CONFIG) {
-  window.RETRO_BOWL_CONFIG = GAME_CONFIG;
-}
-// ============================================================================
-// src/engine/rendering/gml_Script_render_settings.js
-//
-// Rendering settings and helpers for Retro Bowl College.
-//
-// These functions wrap GameMaker's native draw calls so rendering behavior
-// can be changed in ONE place instead of hunting through generated code.
-//
-// This file is ADDITIVE: it defines new gml_Render_* functions and never
-// overrides any original gml_* function or JSON_game key.
-// ============================================================================
-
-// Current render state. Edit gmlRenderSet*() calls to change rendering.
-var gmlRender = {
-  interpolatePixels: false,   // false=pixelated retro, true=smooth
-  webgl: 1,                   // 1=WebGL, 0=Canvas2D
-  drawColour: 16777215,       // default draw color (white)
-  alpha: 1,                   // global draw alpha
-};
-
-// ---------------------------------------------------------------------------
-// Apply render state to the GameMaker drawing context.
-// Call this once per frame (e.g. in a step or draw begin) to enforce the
-// current render settings.
-// ---------------------------------------------------------------------------
-function gml_Render_applySettings(_inst, _other) {
-  // pixel filtering
-  if (yyGetBool(gmlRender.interpolatePixels)) {
-    // smooth filtering handled by GameMaker options; no per-frame call needed
-  } else {
-    // nearest-neighbor is the default when interpolatePixels is false
-  }
-  draw_set_colour(gmlRender.drawColour);
-  draw_set_alpha(gmlRender.alpha);
-}
-
-// ---------------------------------------------------------------------------
-// Draw a sprite with render settings applied.
-// Convenience wrapper around draw_sprite_ext.
-// ---------------------------------------------------------------------------
-function gml_Render_drawSprite(_inst, _other, sprite, imageIndex, x, y, xscale, yscale, rotation, colour, alpha) {
-  draw_sprite_ext(sprite, imageIndex, x, y, xscale !== undefined ? xscale : 1,
-                  yscale !== undefined ? yscale : 1, rotation,
-                  colour !== undefined ? colour : gmlRender.drawColour,
-                  alpha !== undefined ? alpha : gmlRender.alpha);
-}
-
-// ---------------------------------------------------------------------------
-// Draw text with render settings applied.
-// Convenience wrapper around draw_text / draw_text_transformed.
-// ---------------------------------------------------------------------------
-function gml_Render_drawText(_inst, _other, x, y, text, size, halign, valign) {
-  if (yyGetBool(global.gmlhd_fonts)) {
-    draw_text_transformed(x, y, text, size !== undefined ? size : 0.25,
-                          size !== undefined ? size : 0.25, 0);
-  } else {
-    draw_text(x, y, text);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Set whether rendering uses pixelated (nearest-neighbor) or smooth look.
-// ---------------------------------------------------------------------------
-function gml_Render_setPixelated(_inst, _other, pixelated) {
-  gmlRender.interpolatePixels = !pixelated;
-}
-
-// ---------------------------------------------------------------------------
-// Set global draw colour.
-// ---------------------------------------------------------------------------
-function gml_Render_setDrawColour(_inst, _other, colour) {
-  gmlRender.drawColour = colour;
-}
-
-// ---------------------------------------------------------------------------
-// Set global draw alpha.
-// ---------------------------------------------------------------------------
-function gml_Render_setAlpha(_inst, _other, alpha) {
-  gmlRender.alpha = alpha;
-}
-
-// ---------------------------------------------------------------------------
-// Toggle WebGL on/off (requires reload to take full effect).
-// ---------------------------------------------------------------------------
-function gml_Render_setWebGL(_inst, _other, enabled) {
-  gmlRender.webgl = enabled ? 1 : 0;
-}
-// ============================================================================
-// src/menus/builder/gml_Script_menu_builder.js
-//
-// JSON-based menu builder for Retro Bowl College.
-//
-// Define menus as data (JSON) instead of writing PreCreate scripts by hand.
-// Example:
-//
-//   {
-//     name: "rm_my_menu",
-//     objects: [
-//       { kind: "text",  x: 400, y: 80, text: "My Menu",
-//         opts: { halign: 1, valign: 1, textColour: 16777215 } },
-//       { kind: "button", x: 300, y: 400, text: "Back", sprite: -1,
-//         gotoRoom: YYASSET_REF(0x0300000e), opts: {} }
-//     ]
-//   }
-//
-// Call menu_builder_build_menu(_inst, _other, menuDefinition) from a room's
-// PreCreate script to instantiate everything.
-//
-// This file is ADDITIVE: it defines menu_framework_menu_build* functions and
-// never overrides any original gml_* function or JSON_game key.
-// ============================================================================
-
-// Build a menu from a definition object.
-// def: {
-//   name: string,
-//   objects: Array<{
-//     kind: "button" | "text" | "box",
-//     x, y: number,
-//     text?: string,
-//     sprite?: number (asset ref or -1),
-//     gotoRoom?: number (asset ref or -1),
-//     onClickAction?: function,
-//     opts?: { active, colour, textColour, gpButton, gpHidden, imageNum,
-//              continueIcon, flash, customDraw, font, halign, valign,
-//              shadow, icon, iconLeft, iconFrame, drawBox, flashText }
-//   }>
-// }
-// Returns array of created instance ids.
-function gml_Script_menu_build_menu(_inst, _other, def) {
-  if (!yyGetBool(def) || !yyGetBool(def.objects)) {
-    return [];
-  }
-
-  var created = [];
-  var i;
-  for (i = 0; i < yyGetReal(ds_list_size(def.objects)); i = i + 1) {
-    var entry = def.objects[__yy_gml_array_check_index(i, def.objects)];
-    var inst = -1;
-
-    if (yyGetBool(entry.kind === "button")) {
-      inst = gml_Script_menu_framework_create_button(
-        _inst, _other,
-        entry.objectRef !== undefined ? entry.objectRef : YYASSET_REF(0x00000034),
-        entry.x !== undefined ? entry.x : 0,
-        entry.y !== undefined ? entry.y : 0,
-        entry.text !== undefined ? entry.text : "",
-        entry.sprite !== undefined ? entry.sprite : -1,
-        entry.onClickAction !== undefined ? entry.onClickAction : -4,
-        entry.gotoRoom !== undefined ? entry.gotoRoom : -1,
-        entry.opts !== undefined ? entry.opts : {}
-      );
-    } else if (yyGetBool(entry.kind === "text")) {
-      inst = gml_Script_menu_framework_create_text(
-        _inst, _other,
-        entry.objectRef !== undefined ? entry.objectRef : YYASSET_REF(0x00000063),
-        entry.x !== undefined ? entry.x : 0,
-        entry.y !== undefined ? entry.y : 0,
-        entry.text !== undefined ? entry.text : "",
-        entry.opts !== undefined ? entry.opts : {}
-      );
-    } else if (yyGetBool(entry.kind === "box")) {
-      inst = gml_Script_menu_framework_create_box(
-        _inst, _other,
-        entry.objectRef !== undefined ? entry.objectRef : YYASSET_REF(0x000000ab),
-        entry.x !== undefined ? entry.x : 0,
-        entry.y !== undefined ? entry.y : 0,
-        entry.sprite !== undefined ? entry.sprite : -1,
-        entry.opts !== undefined ? entry.opts : {}
-      );
-    }
-
-    if (yyGetBool(inst !== -1)) {
-      ds_list_add(created, inst);
-    }
-  }
-  return created;
-}
-
-// Convenience: build a simple menu with a title text and a list of buttons.
-// buttons: Array<{ text, gotoRoom, x, y, sprite }>
-function gml_Script_menu_build_simple_menu(_inst, _other, title, titleX, titleY,
-                                           buttons, opts) {
-  opts = opts || {};
-  var def = {
-    name: "simple_menu",
-    objects: [
-      {
-        kind: "text",
-        x: titleX !== undefined ? titleX : 400,
-        y: titleY !== undefined ? titleY : 80,
-        text: title,
-        opts: {
-          font: opts.font !== undefined ? opts.font : global.gmlfnt_small_flex,
-          halign: opts.halign !== undefined ? opts.halign : 1,
-          valign: opts.valign !== undefined ? opts.valign : 1,
-          textColour: opts.textColour !== undefined ? opts.textColour : 16777215,
-        },
-      },
-    ],
-  };
-
-  var i;
-  for (i = 0; i < buttons.length; i = i + 1) {
-    var b = buttons[i];
-    def.objects.push({
-      kind: "button",
-      x: b.x !== undefined ? b.x : 300,
-      y: b.y !== undefined ? b.y : 400,
-      text: b.text,
-      sprite: b.sprite !== undefined ? b.sprite : -1,
-      gotoRoom: b.gotoRoom !== undefined ? b.gotoRoom : -1,
-      onClickAction: b.onClickAction !== undefined ? b.onClickAction : -4,
-      opts: b.opts !== undefined ? b.opts : {},
-    });
-  }
-
-  return gml_Script_menu_build_menu(_inst, _other, def);
 }
