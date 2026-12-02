@@ -27,7 +27,7 @@
   // the previous canvas visible even when force('espn') selects ESPN.
   document.querySelectorAll('canvas#rbc-scorebug').forEach(canvas => canvas.remove());
 
-  const ROOT = '/html5game/';
+  const ROOT = new URL('./', document.currentScript.src).href;
   const CW_ROOT = ROOT + 'cw/';
   const ABC_ROOT = ROOT + 'abc/';
   const ESPN_ROOT = ROOT + 'espn/';
