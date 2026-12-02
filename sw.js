@@ -91,7 +91,7 @@ self.addEventListener("message", event => {
         const response = await cache.match(url);
         if (response) { cached++; const blob = await response.clone().blob(); bytes += blob.size; }
       }
-      reply({type:"STATUS",cached,total:GAME_FILES.length,bytes,totalBytes:23490074});
+      reply({type:"STATUS",cached,total:GAME_FILES.length,bytes,totalBytes:23490494});
     })());
   }
   if (event.data?.type === "DOWNLOAD_GAME") {
@@ -101,18 +101,21 @@ self.addEventListener("message", event => {
       for (const path of GAME_FILES) {
         const url = absolute(path);
         try {
-          let response = await cache.match(url);
-          if (!response) {
+          let response = null;
+          try {
             response = await fetch(url, {cache:"reload"});
             if (!response.ok) throw new Error("HTTP " + response.status);
             await cache.put(url, response.clone());
+          } catch (networkError) {
+            response = await cache.match(url);
+            if (!response) throw networkError;
           }
           const blob = await response.clone().blob(); bytes += blob.size;
         } catch (error) { failed++; }
         done++;
-        reply({type:"PROGRESS",done,total:GAME_FILES.length,bytes,totalBytes:23490074});
+        reply({type:"PROGRESS",done,total:GAME_FILES.length,bytes,totalBytes:23490494});
       }
-      reply({type:"COMPLETE",done,total:GAME_FILES.length,bytes,totalBytes:23490074,failed});
+      reply({type:"COMPLETE",done,total:GAME_FILES.length,bytes,totalBytes:23490494,failed});
     })());
   }
 });
