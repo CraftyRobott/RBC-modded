@@ -34,17 +34,17 @@
 <main>
   <div class="eyebrow">CraftyRobott · RBC Modded</div>
   <h1>Retro Bowl<br>College</h1>
-  <p>Install the game on this device and download its files for offline play. You only need to do the download once per device; updates can be downloaded again later.</p>
+  <p>Download the complete game package to this device for offline play. This includes the game engine, data, logos, fields, sounds, and mod files.</p>
   <div class="status"><span class="dot" id="dot"></span><strong id="status">Checking offline install…</strong></div>
   <div class="track"><div class="bar" id="bar"></div></div>
-  <div class="meta"><span id="progress">Not downloaded</span><span id="size">23.5 MB game package</span></div>
+  <div class="meta"><span id="progress">Not downloaded</span><span id="size">Checking package size…</span></div>
   <div id="message" role="status" aria-live="polite"></div>
   <div class="actions">
     <button class="primary" id="download">Download game for offline play</button>
     <button class="secondary hidden" id="install">Install app</button>
     <a class="button secondary" href="./build/index.html">Launch Retro Bowl College</a>
   </div>
-  <p class="note">Keep this page open until the download reaches 100%. On iPhone/iPad, use Safari’s Share button → Add to Home Screen. Launch the game once while online before going offline.</p>
+  <p class="note">The complete package is roughly 556 MB. Keep this page open while it downloads; available storage varies by browser/device. On iPhone/iPad, use Safari’s Share button → Add to Home Screen.</p>
 </main>
 <script>
 (() => {
@@ -78,7 +78,7 @@
         $("status").textContent = "Ready for offline play";
         $("dot").style.background = "#8dbb83";
         showProgress(data.cached,data.total,data.bytes,data.totalBytes);
-        download.textContent = "Check / download updates";
+        download.textContent = "Download missing files";
       } else {
         $("status").textContent = data && data.cached ? "Partially downloaded" : "Ready to download";
         if (data) showProgress(data.cached,data.total,data.bytes,data.totalBytes);
@@ -99,8 +99,8 @@
         if (d.type === "PROGRESS") showProgress(d.done,d.total,d.bytes,d.totalBytes);
         if (d.type === "COMPLETE") {
           $("status").textContent = "Ready for offline play"; $("dot").style.background = "#8dbb83";
-          $("message").textContent = d.failed ? d.failed + " file(s) could not be downloaded. Tap again to retry." : "Download complete. You can now launch the game offline.";
-          download.disabled = false; download.textContent = d.failed ? "Retry missing files" : "Check / download updates";
+          $("message").textContent = d.failed ? d.failed + " file(s) could not be downloaded. Tap again to retry. " + (d.failedPaths || []).slice(0,5).join(", ") : "Every listed game file is cached. You can now launch the game offline.";
+          download.disabled = false; download.textContent = d.failed ? "Retry missing files" : "Check offline files";
         }
         if (d.type === "ERROR") { $("message").textContent = d.message; download.disabled = false; }
       };
