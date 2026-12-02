@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Retro Bowl College — Offline Installer</title>
+  <link rel="manifest" href="./manifest.json">
+  <style>
+    :root{color-scheme:dark;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#101114;color:#f5f5f5}
+    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#273344 0,#101114 58%)}
+    main{width:min(100%,520px);border:1px solid #343943;border-radius:22px;background:#191c22;padding:clamp(22px,5vw,38px);box-shadow:0 24px 80px #0008}
+    .eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9ca8ba;font-weight:700}
+    h1{font-size:clamp(30px,7vw,44px);line-height:1.03;margin:12px 0 10px;letter-spacing:-.04em}
+    p{color:#b9c0cc;line-height:1.55}
+    .status{display:flex;align-items:center;gap:10px;margin:24px 0 12px;font-size:14px;color:#d9deea}
+    .dot{width:9px;height:9px;border-radius:50%;background:#e0a84d;box-shadow:0 0 14px #e0a84d66}
+    .track{height:10px;border-radius:20px;background:#303640;overflow:hidden}
+    .bar{height:100%;width:0;background:#8dbb83;transition:width .15s}
+    .meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#98a2b1;margin-top:8px}
+    .actions{display:grid;gap:10px;margin-top:25px}
+    button,a.button{appearance:none;border:0;border-radius:12px;padding:15px 18px;font:700 15px system-ui;text-align:center;text-decoration:none;cursor:pointer}
+    button.primary,a.primary{background:#e8edf5;color:#15191f}
+    button.secondary,a.secondary{background:#2b313b;color:#edf1f7}
+    button:disabled{opacity:.55;cursor:wait}
+    .note{font-size:12px;color:#929baa;margin-top:22px}
+    #message{min-height:22px;font-size:13px;color:#cbd4e1;margin-top:13px}
+    .hidden{display:none!important}
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">CraftyRobott · RBC Modded</div>
+  <h1>Retro Bowl<br>College</h1>
+  <p>Install the game on this device and download its files for offline play. You only need to do the download once per device; updates can be downloaded again later.</p>
+  <div class="status"><span class="dot" id="dot"></span><strong id="status">Checking offline install…</strong></div>
+  <div class="track"><div class="bar" id="bar"></div></div>
+  <div class="meta"><span id="progress">Not downloaded</span><span id="size">23.5 MB game package</span></div>
+  <div id="message" role="status" aria-live="polite"></div>
+  <div class="actions">
+    <button class="primary" id="download">Download game for offline play</button>
+    <button class="secondary hidden" id="install">Install app</button>
+    <a class="button secondary" href="./build/index.html">Launch Retro Bowl College</a>
+  </div>
+  <p class="note">Keep this page open until the download reaches 100%. On iPhone/iPad, use Safari’s Share button → Add to Home Screen. Launch the game once while online before going offline.</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const download = $("download");
+  let installPrompt = null;
+  const swReady = ("serviceWorker" in navigator) ? navigator.serviceWorker.register("./sw.js", {scope:"./"}) : Promise.reject(new Error("Service workers are not supported in this browser."));
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault(); installPrompt = event; $("install").classList.remove("hidden");
+  });
+  $("install").addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $("install").classList.add("hidden");
+  });
+  function showProgress(done,total,bytes,totalBytes) {
+    const pct = total ? Math.round(done/total*100) : 0;
+    $("bar").style.width = pct + "%";
+    $("progress").textContent = done + " / " + total + " files (" + pct + "%)";
+    if (totalBytes) $("size").textContent = (bytes/1048576).toFixed(1) + " / " + (totalBytes/1048576).toFixed(1) + " MB";
+  }
+  async function refresh() {
+    try {
+      await swReady;
+      const controller = navigator.serviceWorker.controller;
+      if (!controller) { await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true})); }
+      const reg = await navigator.serviceWorker.ready;
+      const worker = reg.active;
+      const channel = new MessageChannel();
+      const response = new Promise(resolve => { channel.port1.onmessage = e => resolve(e.data); });
+      worker.postMessage({type:"STATUS"},[channel.port2]);
+      const data = await response;
+      if (data && data.total && data.cached === data.total) {
+        $("status").textContent = "Ready for offline play";
+        $("dot").style.background = "#8dbb83";
+        showProgress(data.cached,data.total,data.bytes,data.totalBytes);
+        download.textContent = "Check / download updates";
+      } else {
+        $("status").textContent = data && data.cached ? "Partially downloaded" : "Ready to download";
+        if (data) showProgress(data.cached,data.total,data.bytes,data.totalBytes);
+      }
+    } catch (error) {
+      $("status").textContent = "Offline installer unavailable";
+      $("message").textContent = error.message;
+    }
+  }
+  download.addEventListener("click", async () => {
+    download.disabled = true; $("status").textContent = "Downloading game files…"; $("message").textContent = "Please keep this page open.";
+    try {
+      await swReady;
+      if (!navigator.serviceWorker.controller) await new Promise(resolve => navigator.serviceWorker.addEventListener("controllerchange",resolve,{once:true}));
+      const reg = await navigator.serviceWorker.ready;
+      const channel = new MessageChannel();
+      channel.port1.onmessage = event => {
+        const d = event.data;
+        if (d.type === "PROGRESS") showProgress(d.done,d.total,d.bytes,d.totalBytes);
+        if (d.type === "COMPLETE") {
+          $("status").textContent = "Ready for offline play"; $("dot").style.background = "#8dbb83";
+          $("message").textContent = d.failed ? d.failed + " file(s) could not be downloaded. Tap again to retry." : "Download complete. You can now launch the game offline.";
+          download.disabled = false; download.textContent = d.failed ? "Retry missing files" : "Check / download updates";
+        }
+        if (d.type === "ERROR") { $("message").textContent = d.message; download.disabled = false; }
+      };
+      reg.active.postMessage({type:"DOWNLOAD_GAME"},[channel.port2]);
+    } catch (error) { $("message").textContent = error.message; download.disabled = false; }
+  });
+  refresh();
+  navigator.serviceWorker?.addEventListener("controllerchange",refresh);
+})();
+</script>
+</body>
+</html>
