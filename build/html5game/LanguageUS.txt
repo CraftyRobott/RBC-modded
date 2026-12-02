@@ -786,42 +786,42 @@ msg_Welcome	Welcome to Retro Bowl!##You are about to start your first season as 
 msg_LimitedVersion	*** Limited Version - $num games remaining ***
 ui_Tip	Tip
 ui_Tips	Tips
-tip_1	Tired players are more likely to fumble the ball
-tip_2	Upgrading your rehab facility will improve energy recovery
-tip_3	After year 2 it is possible to get job offers from other teams
-tip_4	Toxic players bring down the attitudes of team mates after a loss
-tip_5	Players tire more as the season goes on
-tip_6	Strong players produce more stiff arms in a game
-tip_7	Upgrading your stadium will give the fans an immediate boost
-tip_8	Your quarterback's throwing range depletes during a game according to his stamina
-tip_9	Diving to the ground or running out of bounds will protect against fumbles
-tip_10	Tired players will lose morale
-tip_11	Some coaches have traits that can give the team a boost
-tip_12	Resting a tired player will boost his morale
-tip_13	A player's game performance can affect his morale
-tip_14	Poor catching skills lead to bobbles and dropped balls
-tip_15	Improve your rehab facility to reduce the number of injuries suffered
-tip_16	If your QB is getting rushed you need stronger offensive linemen
-tip_17	Coaching Credit isn't cash, it's kudos - it represents how much respect you have from the owner, team and fans
-tip_18	Upgrading your training facility will give players an immediate morale boost
-tip_19	Kick range depletes during a game depending on stamina
-tip_20	Fast players are more likely to hurdle tackles
-tip_21	Running the ball out of bounds will stop the clock
-tip_22	Experienced players are more likely to avoid tackles
-tip_23	Don't be afraid to throw the ball out of bounds to avoid a sack
-tip_24	Tired players get an immediate boost when you improve the rehab facilities
-tip_25	Only players with good catching skills can jump and dive catch the ball
-tip_26	Upgrading your rehab facility will give tired players an immediate boost
-tip_27	Older players lose more energy during a game
-tip_28	Cutting toxic players will improve team morale
-tip_29	You cannot trade between teams after week 8
-tip_30	Sometimes another team will offer you a draft pick for one of your players
-tip_31	Happier coaches level up quicker
-tip_32	Training regimes affect a player's happiness, XP, energy and injury risk
-tip_33	Wherever you see a ² prompt, you can also use the - Button instead of ².
-tip_34	You can also use the R Button instead of ³ to change your mind about punting or kicking.
-tip_35	Press º to toggle BULLET THROW on or off. You can also choose a BULLET THROW by holding down the L Button.
-tip_36	If you are using the touch screen then your receiver will always run automatically.
+tip_1	Choose Original or New passing controls in RBC27 Options.
+tip_2	Try bullet passes for quick throws into tight windows.
+tip_3	Lob passes can help you throw over defenders.
+tip_4	Lead receivers into open space instead of throwing behind them.
+tip_5	Mix short throws and deeper routes to keep the defense guessing.
+tip_6	Use audibles when the defensive alignment looks unfavorable.
+tip_7	Give crossing routes time to develop before throwing.
+tip_8	Watch the safeties before attempting a deep pass.
+tip_9	Use the sidelines to help manage the game clock.
+tip_10	Turn on playable defense in RBC27 Options to control defenders.
+tip_11	Select a defender before the snap and watch the offensive formation.
+tip_12	Keep defenders between the ball carrier and the end zone.
+tip_13	Use Exhibition to try different teams and matchups.
+tip_14	Enter a username before joining an online Head 2 Head match.
+tip_15	Share a lobby code with a friend to play Head 2 Head.
+tip_16	Try different difficulty settings to find your preferred challenge.
+tip_17	Freshman, Varsity, All-American and Heisman are the difficulty options.
+tip_18	Build your program through recruiting and player development.
+tip_19	Recruit for positions where your roster needs the most help.
+tip_20	Check player attributes as well as overall star ratings.
+tip_21	Improve facilities to support your program over multiple seasons.
+tip_22	Keep an eye on player morale, condition and academics.
+tip_23	Upgrade your coaching staff to help develop your program.
+tip_24	Roster Team: ZGotTheYNSwitch, Riley_88, PB Sandwich, GT guy, LJ8787, btoontopfr, bear down, da squirrels, officersaavedra12, 506794h, THE_PHENOM, Just a regular guy, That one chud - Thank you for your work on the RBC27 rosters!
+tip_25	RBC27 features college teams from across multiple divisions.
+tip_26	Look out for rivalry matchups during your season.
+tip_27	Try different team uniforms before your next matchup.
+tip_28	Choose your preferred scorebug in RBC27 Options.
+tip_29	Use crowd themes when available to change the game day atmosphere.
+tip_30	Try punt returns for another way to make a big play.
+tip_31	Join the RBC27 community on Discord: discord.gg/wmXmG7zDSy
+tip_32	Report bugs and share suggestions with the RBC27 community.
+tip_33	Use a controller or touch controls depending on your device.
+tip_34	Check your controls in the options menu before starting a game.
+tip_35	Try both passing control modes to see which feels better.
+tip_36	Thanks for playing TFM's RBC 27 and supporting the community.
 
 btn_NotInterested	Reject
 ui_SoundFX	Sound FX
@@ -835,8 +835,8 @@ ui_ChooseFace	Choose Face
 msg_ChooseFace	Choose your own profile image!
 ui_Uniforms	Uniforms
 btn_Uniforms	Change#Uniforms
-msg_TickerTwitter	Follow @retro_bowl on Twitter
-msg_TickerReddit	Join us on Reddit! r/RetroBowl
+msg_TickerTwitter	TFM's RBC 27: Created, coded and designed by TFM - Fields: TFM, Oscar, Binzers, Thomas Edward Brady Jr., vubbz, kluke, vonnodunno, weisharrk, lsuontop, mmkey0 - Scorebugs: TFM and JJ - Trophies: NikeMcSike - Logos: Thomas Edward Brady Jr. and Oscar - Original game: New Star Games
+msg_TickerReddit	Enjoying TFM's RBC 27? Support development with an optional donation at ko-fi.com/thefloridamancustoms - Thank you!
 msg_NextGame	Next game: $teamname1 at $teamname2
 ui_VisitKong	Visit Kongregate.com
 ui_min1	1 Min
@@ -910,17 +910,17 @@ msg_UnlimitedFeatures	Upgrade to the unlimited version now!##* Get 25 coaching c
 ui_Upgrade	Upgrade
 ui_Difficulty	Difficulty
 ui_Difficulty0	Dynamic
-ui_Difficulty1	Easy
-ui_Difficulty2	Medium
-ui_Difficulty3	Hard
-ui_Difficulty4	Extreme
-ui_Easy	Easy
-ui_Medium	Medium
-ui_Hard	Hard
+ui_Difficulty1	Freshman
+ui_Difficulty2	Varsity
+ui_Difficulty3	All-American
+ui_Difficulty4	Heisman
+ui_Easy	Freshman
+ui_Medium	Varsity
+ui_Hard	All-American
 ui_Dynamic	Dynamic
 tla_NetPoints	Net
 tla_Percentage	Pct
-info_Options_Difficulty	When set to DYNAMIC the game difficulty will adjust automatically, getting harder when you win games or easier if you lose. The EXTREME setting makes all opponents play with a 5 star rating regardless of what their actual rating is.
+info_Options_Difficulty	Choose from FRESHMAN, VARSITY, ALL-AMERICAN and HEISMAN. HEISMAN makes all opponents play with a 5 star rating regardless of their actual rating.
 ui_Save	Save
 ui_ReturnToLoad	Return To#Load Screen
 ui_PlayerHallOfFame	Player Hall of Fame
@@ -1057,7 +1057,7 @@ ui_Blocking	Blocking
 ui_stat_blocks	Blk
 ui_Conference	Conference
 ui_Division	Division
-ui_Extreme	Extreme
+ui_Extreme	Heisman
 ui_Weather	Weather
 ui_Replays	Replays
 ui_EveryPlay	Every#Play

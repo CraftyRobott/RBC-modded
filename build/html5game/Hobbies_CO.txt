@@ -8,7 +8,7 @@ uid	Society	Unspecified	HBU	Ivy	Military	Religious	Unknown
 6	Antiques	1	1	1	1	1	1
 7	Archery	1	1	1	2	1	1
 8	Art	1	1	1	1	1	1
-9	Astrology	1	1	0	1	0	0
+9	Cranking Hog	1	1	0	1	0	0
 10	Astronomy	1	1	1	1	0	0
 11	Badminton	1	1	1	1	1	1
 12	Basketball	1	1	1	1	1	1
@@ -31,7 +31,7 @@ uid	Society	Unspecified	HBU	Ivy	Military	Religious	Unknown
 29	Candle making	1	1	1	1	1	1
 30	Card games	1	1	1	1	1	1
 31	Carpentry	1	1	1	1	1	1
-32	Cello	1	1	1	1	1	1
+32	Torta Pounding	1	1	1	1	1	1
 33	Cheerleading	1	1	1	0	0	0
 34	Chess	1	1	2	1	1	1
 35	Circus Skills	1	1	1	1	1	1
@@ -81,10 +81,10 @@ uid	Society	Unspecified	HBU	Ivy	Military	Religious	Unknown
 79	Glassblowing	1	1	1	1	1	1
 80	Glee Choir	1	1	1	1	1	1
 81	Golf	1	1	1	1	1	1
-82	Graffiti	1	1	1	1	1	1
+82	Instagram	1	1	1	1	1	1
 83	Guitar	1	1	1	1	1	1
 84	Gymnastics	1	1	1	1	1	1
-85	Hiking	1	1	1	1	1	1
+85	Dropshipping	1	1	1	1	1	1
 86	Hip-hop	1	1	1	1	1	1
 87	Historical Reenactment	1	0	1	1	1	1
 88	Horse riding	1	1	1	1	1	1
@@ -140,7 +140,7 @@ uid	Society	Unspecified	HBU	Ivy	Military	Religious	Unknown
 138	Pottery	1	1	1	1	1	1
 139	Programming	1	1	1	1	1	1
 140	Quilting	1	1	1	1	1	1
-141	Racial Justice	1	1	1	1	1	1
+141	LGBTQ+	1	1	1	1	1	1
 142	Rafting	1	1	1	1	1	1
 143	Rap Battle	1	1	1	1	1	1
 144	Reading	1	1	2	1	1	1
@@ -190,13 +190,13 @@ uid	Society	Unspecified	HBU	Ivy	Military	Religious	Unknown
 188	Ukulele	1	1	1	1	1	1
 189	Ultimate Flying Disc	1	1	1	1	1	1
 190	Unicycling	1	1	1	1	1	1
-191	Veganism	1	1	1	0	0	0
+191	Gangbanging	1	1	1	0	0	0
 192	Vehicle restoration	1	1	1	1	1	1
 193	Videogames	1	1	1	1	1	1
 194	Vintage cars	1	1	1	1	1	1
 195	Violin	1	1	1	1	1	1
 196	Volleyball	1	1	1	2	1	1
-197	Whittling	1	1	1	1	1	1
+197	Drunk driving	1	1	1	1	1	1
 198	Wood carving	1	1	1	1	1	1
 199	Yoga	1	1	1	1	1	1
 1000	Sigma Epsilon Omicron	1	1	1	0	1	0

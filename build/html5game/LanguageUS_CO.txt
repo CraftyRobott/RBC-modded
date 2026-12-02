@@ -29,8 +29,8 @@ msg_NewSeasonCollege_Zero	A new season begins!
 
 msg_MeetingGPANotNeeded	The academic tutor believes that $playername is already attaining the highest possible GPA he can achieve.
 
-ui_Major	MAJOR
-ui_Minor	MINOR
+ui_Major	FBS
+ui_Minor	FCS
 ui_OrientationWeek	CAMPUS SOCIETY
 ui_Hometown	HOMETOWN
 
@@ -339,10 +339,10 @@ btn_HallOfFame	Yearbook
 ui_HallOfFame	Yearbook
 ui_FavouriteTeam	Favorite College
 msg_StoreReview	Would you like to rate and review Retro Bowl College on the store?
-tip_17	Coaching Credit isn't cash, it's kudos - it represents how much respect you have from the faculty, team and fans
-tip_27	If you keep ignoring players' needs put themselves in situations which would end their College Football career!
-tip_29	You can get extra donations to the Scholarship Fund if players declare for the Pro Draft in their Junior year
-tip_30	You can check player GPA on the profile page. If it is low you can arrange for extra tuition in the MEETING area
+tip_17	Freshman, Varsity, All-American and Heisman are the difficulty options.
+tip_27	Try different team uniforms before your next matchup.
+tip_29	Use crowd themes when available to change the game day atmosphere.
+tip_30	Try punt returns for another way to make a big play.
 ui_Alternate	Alt1
 ui_PlayerHallOfFame	Yearbook
 ui_PlayerHallOfFameEmpty	To put players in the Yearbook you need to tag them in the top-left corner of their profile page.
@@ -967,8 +967,8 @@ ui_RecordConfPCT	Conference Win Pct
 ui_RecordConfChampWins	Conf Champ Wins
 ui_RecordBowlWins	Bowl Wins
 ui_RecordChampWins	Champ Game Wins
-ui_RecordHighestMajor	Highest Rank ($FBS)
-ui_RecordHighestMinor	Highest Rank ($FCS)
+ui_RecordHighestMajor	Highest Rank (FBS)
+ui_RecordHighestMinor	Highest Rank (FCS)
 ui_DonationsReceived	Donations received
 ui_ScolarshipsGranted	S'ships Granted
 

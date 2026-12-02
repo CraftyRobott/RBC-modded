@@ -3,13 +3,61 @@
 
 <!-- Custom PreHead code is injected here -->
 
-<head>
-    <script src="poki-sdk.js"></script>
+<!-- Ad Blocker - Load early to prevent Poki SDK initialization -->
+<script src="js/ad_blocker.js"></script>
+
+
+<head><script>(()=>{try{const real=window.localStorage,P="rbc27:",K=k=>P+k,own=()=>{const a=[];for(let i=0;i<real.length;i++){const k=real.key(i);if(k&&k.startsWith(P))a.push(k.slice(P.length));}return a;};
+const api={getItem:k=>real.getItem(K(k)),setItem:(k,v)=>real.setItem(K(k),String(v)),removeItem:k=>real.removeItem(K(k)),key:i=>own()[i]??null,clear:()=>own().forEach(k=>real.removeItem(K(k)))};
+const ls=new Proxy({},{get:(t,p)=>p==="length"?own().length:(p in api?api[p]:(typeof p==="string"?(real.getItem(K(p))??undefined):undefined)),
+set:(t,p,v)=>{real.setItem(K(p),String(v));return true},has:(t,p)=>p in api||p==="length"||real.getItem(K(p))!==null,deleteProperty:(t,p)=>{real.removeItem(K(p));return true},
+ownKeys:()=>own(),getOwnPropertyDescriptor:(t,p)=>{const v=real.getItem(K(p));return v===null?undefined:{value:v,writable:true,enumerable:true,configurable:true}}});
+Object.defineProperty(window,"localStorage",{configurable:true,get:()=>ls});}catch(e){}})();</script>
+    <!-- Vercel beta only: session verification, per-tester watermark, Android compositor tick. -->
+    <script src="beta/runtime.js" defer></script>
+    <!-- Mobile fullscreen button, with iPhone Home Screen installation fallback. -->
+    <script src="beta/fullscreen.js" defer></script>
+    <!-- Test-build-only online H2H lobby and WebRTC feasibility prototype -->
+    <script src="beta/head2head-kit.js" defer></script>
+    <script src="beta/head2head.js?v=20261129-player-totals-v1" defer></script>
+    <link rel="manifest" href="/beta/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="RBC27 Test" />
+    <script src="/js/all.js"></script>
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta charset="utf-8" />
+    <!-- Warm all eight crowd image variants before gameplay can draw them. -->
+    <script>
+      (function () {
+        var images = [];
+        window.RBC27CrowdPreloadImages = images;
+        window.RBC27CrowdPreload = Promise.allSettled(
+          Array.from({length:8}, function (_, index) {
+            return new Promise(function (resolve) {
+              var img = new Image();
+              images.push(img);
+              img.onload = function () {
+                if (typeof img.decode === 'function')
+                  img.decode().catch(function () {}).then(resolve);
+                else resolve();
+              };
+              img.onerror = resolve;
+              img.src = '/html5game/crowd/' + (index + 1) + '.png';
+            });
+          })
+        );
+      })();
+    </script>
+    <!-- RBC27 artwork for browser tabs, iPhone home screens and web apps -->
+    <link rel="icon" href="/icons/favicon-32.png?v=c05d89a331" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/icons/icon-512.png?v=c05d89a331" type="image/png" sizes="512x512" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=c05d89a331" sizes="180x180" />
+    <link rel="manifest" href="/beta/manifest.webmanifest?v=c05d89a331" />
+    <meta name="apple-mobile-web-app-title" content="RBC27" />
+    <meta name="theme-color" content="#000000" />
+
 
     <!-- Builtin injector for disabling cache -->
     <meta http-equiv="pragma" content="no-cache" />
@@ -38,25 +86,6 @@
             margin: 0px;
             padding: 0px;
             border: 0px;
-        }
-
-        /* iPhone Mode gives the scaler a viewport-sized positioning surface.
-           The canvas itself is sized and centered by the integer-DPR scaler below. */
-        html.iphone-mode,
-        body.iphone-mode {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
-
-        body.iphone-mode #gm4html5_div_id {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
         }
 
         :-webkit-full-screen #canvas {
@@ -126,341 +155,398 @@
             style="display:none;" />
 
         <!-- Create the canvas element the game draws to -->
-        <canvas id="canvas" width="853" height="480"
+        <canvas id="canvas" width="480" height="270"
             style="position: absolute; top: 50%; left: 50%; bottom: -50%; right: -50%; transform: translate(-50%, -50%);">
             <p>Your browser doesn't support HTML5 canvas.</p>
         </canvas>
     </div>
 
-    <!-- Display-mode bridge used by the in-game Settings toggle. -->
-    <script>
-        window.__rbcIphoneMode = false;
-        window.__rbcSetDisplayMode = function (iphoneMode) {
-            window.__rbcIphoneMode = !!iphoneMode;
-            document.body.classList.toggle("iphone-mode", window.__rbcIphoneMode);
-            document.documentElement.classList.toggle("iphone-mode", window.__rbcIphoneMode);
-            if (window.__rbcIphoneMode && typeof window.__rbcApplyPixelPerfectScale === "function") {
-                window.__rbcApplyPixelPerfectScale();
-            } else if (!window.__rbcIphoneMode && typeof window.__rbcRestorePixelCanvas === "function") {
-                window.__rbcRestorePixelCanvas();
-            }
-        };
-    </script>
-
     <!-- Run the game code -->
     <script type="text/javascript" src="html5game/RetroBowl.js"></script>
-
-    <!-- Integer-DPR scaling and pointer mapping for the optional iPhone display mode. -->
+    <!-- Native-resolution framebuffer, nearest sampling, native camera tracking and aspect-preserving menus. -->
     <script>
-    (function () {
-        "use strict";
-
-        var TAG = "[RBC Pixel Scaling]";
-        var canvas = document.getElementById("canvas");
-        if (!canvas || window.__rbcPixelScalerInstalled) return;
-        if (typeof gml_Script_s_create_camera !== "function" ||
-            typeof display_get_gui_width !== "function" ||
-            typeof display_get_gui_height !== "function" ||
-            typeof window_set_size !== "function") {
-            console.error(TAG, "GameMaker scaling functions were unavailable; iPhone mode cannot be installed.");
-            return;
-        }
-
-        window.__rbcPixelScalerInstalled = true;
-        var originalCanvasStyle = canvas.getAttribute("style");
-        var originalCreateCamera = gml_Script_s_create_camera;
-        var originalMouseXToGUI = (typeof device_mouse_x_to_gui === "function") ? device_mouse_x_to_gui : null;
-        var originalMouseYToGUI = (typeof device_mouse_y_to_gui === "function") ? device_mouse_y_to_gui : null;
-
-        function restoreCanvas() {
-            if (originalCanvasStyle === null) canvas.removeAttribute("style");
-            else canvas.setAttribute("style", originalCanvasStyle);
-        }
-
-        function refreshGameMakerCanvasRect() {
-            if (typeof _ag === "function" && typeof _bg !== "undefined" && _bg) {
-                _ag(canvas, _bg);
-                _In1 = _bg.top;
-                _Jn1 = _bg.left;
-                _Kn1 = _bg.right;
-                _Ln1 = _bg.bottom;
-            }
-        }
-
-        function applyPixelPerfectScale() {
-            if (!window.__rbcIphoneMode) return;
-
-            var guiWidth = Number(display_get_gui_width());
-            var guiHeight = Number(display_get_gui_height());
-            var dpr = Number(window.devicePixelRatio) || 1;
-            var viewportWidth = Number(window.innerWidth) || document.documentElement.clientWidth;
-            var viewportHeight = Number(window.innerHeight) || document.documentElement.clientHeight;
-
-            if (!(guiWidth > 0) || !(guiHeight > 0) ||
-                !(viewportWidth > 0) || !(viewportHeight > 0)) return;
-
-            // Use an integer number of physical pixels per GameMaker GUI pixel.
-            var scale = Math.floor(Math.min(
-                viewportWidth * dpr / guiWidth,
-                viewportHeight * dpr / guiHeight
-            ));
-            scale = Math.max(1, scale);
-
-            var backingWidth = Math.round(guiWidth * scale);
-            var backingHeight = Math.round(guiHeight * scale);
-
-            // Keep the render target at the same integer-scaled dimensions.
-            window_set_size(backingWidth, backingHeight);
-            if (typeof surface_resize === "function" &&
-                typeof g_pBuiltIn !== "undefined" &&
-                g_pBuiltIn.application_surface !== undefined) {
-                surface_resize(g_pBuiltIn.application_surface, backingWidth, backingHeight);
-            }
-
-            // Fit the original game aspect ratio; never stretch or crop game content.
-            var aspect = guiWidth / guiHeight;
-            var viewportAspect = viewportWidth / viewportHeight;
-            var displayWidth;
-            var displayHeight;
-            if (viewportAspect > aspect) {
-                displayHeight = viewportHeight;
-                displayWidth = displayHeight * aspect;
-            } else {
-                displayWidth = viewportWidth;
-                displayHeight = displayWidth / aspect;
-            }
-
-            var style = canvas.style;
-            style.position = "absolute";
-            style.width = displayWidth + "px";
-            style.height = displayHeight + "px";
-            style.left = ((viewportWidth - displayWidth) / 2) + "px";
-            style.top = ((viewportHeight - displayHeight) / 2) + "px";
-            style.right = "auto";
-            style.bottom = "auto";
-            style.margin = "0";
-            style.padding = "0";
-            style.border = "0";
-            style.transform = "none";
-            style.maxWidth = "none";
-            style.maxHeight = "none";
-            style.imageRendering = "pixelated";
-            style.webkitImageRendering = "pixelated";
-            style.touchAction = "none";
-
-            refreshGameMakerCanvasRect();
-        }
-
-        window.__rbcApplyPixelPerfectScale = applyPixelPerfectScale;
-        window.__rbcRestorePixelCanvas = function () {
-            restoreCanvas();
-            refreshGameMakerCanvasRect();
-        };
-
-        // Reapply after GameMaker creates/resets its camera.
-        gml_Script_s_create_camera = function () {
-            var result = originalCreateCamera.apply(this, arguments);
-            if (window.__rbcIphoneMode) applyPixelPerfectScale();
-            return result;
-        };
-
-        function getDeviceCoordinate(device, axis) {
-            device = (typeof yyGetInt32 === "function") ? yyGetInt32(device) : (device | 0);
-            if (device === 0) {
-                if (axis === "x" && typeof _vg !== "undefined") return Number(_vg);
-                if (axis === "y" && typeof _wg !== "undefined") return Number(_wg);
-            }
-            if (typeof _og !== "undefined" && _og && _og[device]) {
-                var value = _og[device][axis];
-                if (typeof value === "number") return value;
-            }
-            return null;
-        }
-
-        if (originalMouseXToGUI) {
-            device_mouse_x_to_gui = function (device) {
-                if (!window.__rbcIphoneMode) return originalMouseXToGUI.apply(this, arguments);
-                var x = getDeviceCoordinate(device, "x");
-                var rect = canvas.getBoundingClientRect();
-                var width = Number(display_get_gui_width());
-                if (x === null || !(rect.width > 0) || !(width > 0)) {
-                    return originalMouseXToGUI.apply(this, arguments);
-                }
-                return Math.floor((x - rect.left) * width / rect.width);
-            };
-        }
-
-        if (originalMouseYToGUI) {
-            device_mouse_y_to_gui = function (device) {
-                if (!window.__rbcIphoneMode) return originalMouseYToGUI.apply(this, arguments);
-                var y = getDeviceCoordinate(device, "y");
-                var rect = canvas.getBoundingClientRect();
-                var height = Number(display_get_gui_height());
-                if (y === null || !(rect.height > 0) || !(height > 0)) {
-                    return originalMouseYToGUI.apply(this, arguments);
-                }
-                return Math.floor((y - rect.top) * height / rect.height);
-            };
-        }
-
-        window.addEventListener("resize", function () {
-            if (window.__rbcIphoneMode) applyPixelPerfectScale();
-        });
-        window.addEventListener("orientationchange", function () {
-            if (window.__rbcIphoneMode) applyPixelPerfectScale();
-        });
-        if (window.visualViewport && typeof window.visualViewport.addEventListener === "function") {
-            window.visualViewport.addEventListener("resize", function () {
-                if (window.__rbcIphoneMode) applyPixelPerfectScale();
-            });
-        }
-
-        canvas.style.imageRendering = "pixelated";
-        canvas.style.webkitImageRendering = "pixelated";
-        canvas.style.touchAction = "none";
-        console.log(TAG, "Installed; waiting for the saved display preference.");
-    })();
+(function(){
+"use strict";
+var W=480,H=270,oldCamera=gml_Script_s_create_camera,oldBackdrop=rb_fullframe_backdrop_color,lastLayout="";
+var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"")||(/Macintosh/i.test(navigator.userAgent||"")&&navigator.maxTouchPoints>1);
+var ipad=/iPad/i.test(navigator.userAgent||"")||(/Macintosh/i.test(navigator.userAgent||"")&&navigator.maxTouchPoints>1);
+// iPad Safari and installed web apps can resize the visual viewport without
+// updating the layout viewport at the same moment. Use the same geometry
+// for the canvas, GUI and camera; keep the full device-resolution backing.
+function viewportBox(gameplay){
+  var box={width:Math.max(1,window.innerWidth),height:Math.max(1,window.innerHeight),left:0,top:0};
+  var vv=ipad&&gameplay&&window.visualViewport;
+  if(vv&&Math.abs((vv.scale||1)-1)<.01&&vv.width>0&&vv.height>0){
+    box.width=vv.width;box.height=vv.height;
+    box.left=Number(vv.offsetLeft)||0;box.top=Number(vv.offsetTop)||0;
+  }
+  return box;
+}
+function viewportFit(gameplay){
+  var v=viewportBox(gameplay),f=fit(v.width,v.height,window.devicePixelRatio,gameplay);
+  f.left+=v.left;f.top+=v.top;return f;
+}
+function matchRoom(){try{return yyfequal(g_pBuiltIn.get_current_room(),YYASSET_REF(0x03000011));}catch(_){return false;}}
+function fit(vw,vh,dpr,gameplay){
+  vw=Math.max(1,vw);vh=Math.max(1,vh);dpr=Math.max(1,dpr||1);
+  var k=Math.min(vw/W,vh/H),w=gameplay?vw:W*k,h=gameplay?vh:H*k;
+  var pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));
+  // Keep the menu exactly 16:9 even in the physical framebuffer.
+  if(!gameplay&&Math.min(pw/16,ph/9)>=1){
+    var n=Math.floor(Math.min(pw/16,ph/9));pw=16*n;ph=9*n;
+    w=pw/dpr;h=ph/dpr;
+  }
+  var aspect=pw/ph,gw=gameplay&&aspect>W/H?Math.round(H*aspect):W,
+    gh=gameplay&&aspect<W/H?Math.round(W/aspect):H;
+  return {width:w,height:h,left:(vw-w)/2,top:(vh-h)/2,physicalScale:ph/gh,
+    renderWidth:pw,renderHeight:ph,guiWidth:gw,guiHeight:gh,aspect:aspect};
+}
+function backdrop(){
+  if(typeof global!=="undefined"&&global){
+    var c=Number(global.gmlc_background);
+    if(Number.isFinite(c)&&c>=0&&c<=0xffffff)return "rgb("+(c&255)+","+((c>>>8)&255)+","+((c>>>16)&255)+")";
+  }
+  var fallback=oldBackdrop();
+  return !fallback||fallback==="#000"||fallback==="#000000"?"#2c68ff":fallback;
+}
+function set(node,key,value){
+  if(node&&(node.style.getPropertyValue(key)!==value||node.style.getPropertyPriority(key)!=="important"))
+    node.style.setProperty(key,value,"important");
+}
+function applyFrame(){
+  var el=document.getElementById("canvas");
+  if(!el)return;
+  var gameplay=matchRoom(),f=viewportFit(gameplay),bg=backdrop();
+  var rw=f.renderWidth,rh=f.renderHeight,gw=f.guiWidth,gh=f.guiHeight,layout=[gameplay,rw,rh,gw,gh,f.width,f.height,f.left,f.top,bg].join(":");
+  set(document.documentElement,"background-color",bg);set(document.body,"background-color",bg);
+  set(document.getElementById("gm4html5_div_id"),"background-color",bg);
+  set(document.documentElement,"overflow","hidden");set(document.body,"overflow","hidden");
+  set(el,"position","fixed");set(el,"left",f.left+"px");set(el,"top",f.top+"px");
+  set(el,"right","auto");set(el,"bottom","auto");set(el,"margin","0px");set(el,"transform","none");
+  set(el,"max-width","none");set(el,"max-height","none");set(el,"width",f.width+"px");set(el,"height",f.height+"px");
+  set(el,"image-rendering","pixelated");
+  if(typeof canvas==="undefined"||!canvas||typeof g_pBuiltIn==="undefined"||!g_pBuiltIn)return;
+  var resized=canvas.width!==rw||canvas.height!==rh;
+  if(resized)window_set_size(rw,rh);
+  if(g_pBuiltIn.view_wport&&g_pBuiltIn.view_hport){
+    g_pBuiltIn.view_xport[0]=0;g_pBuiltIn.view_yport[0]=0;
+    g_pBuiltIn.view_wport[0]=rw;g_pBuiltIn.view_hport[0]=rh;
+  }
+  if(display_get_gui_width()!==gw||display_get_gui_height()!==gh)display_set_gui_size(gw,gh);
+  var s=g_pBuiltIn.application_surface;
+  var surfaceChanged=surface_exists(s)&&(surface_get_width(s)!==rw||surface_get_height(s)!==rh);
+  if(surfaceChanged)surface_resize(s,rw,rh);
+  // Canvas resize resets 2D context state; explicitly restore nearest filtering.
+  if(resized||surfaceChanged||layout!==lastLayout)nearestTextures();
+  if(gameplay&&(resized||layout!==lastLayout)){
+    var cameras=GetWithArray(YYASSET_REF(0x00000063));
+    for(var i in cameras){
+      if(!Object.prototype.hasOwnProperty.call(cameras,i)||!cameras[i])continue;
+      cameras[i].gmlaspect_ratio=f.aspect;cameras[i].gmlview_width=gw;cameras[i].gmlview_height=gh;
+      cameras[i].gmlmax_window_scale=f.physicalScale;
+      cameras[i].alarm=__yy_gml_array_check(cameras[i].alarm,2334367499);cameras[i].alarm[__yy_gml_array_check_index_set(0)]=1;
+    }
+    var cam=g_pBuiltIn.view_camera&&g_pBuiltIn.view_camera[0];
+    if(cam!=null&&cam>=0){
+      var cw=camera_get_view_width(cam),ch=camera_get_view_height(cam);
+      if(cw>0&&ch>0&&Math.abs(cw/ch-f.aspect)>1e-6)camera_set_view_size(cam,cw,ch);
+    }
+  }
+  // Refresh the same bounds and scale used by native mouse/touch projection.
+  if((resized||layout!==lastLayout)&&typeof _ag==="function"&&typeof _bg!=="undefined"&&_bg){
+    _ag(canvas,_bg);_In1=_bg.top;_Jn1=_bg.left;_Kn1=_bg.right;_Ln1=_bg.bottom;
+  }
+  lastLayout=layout;
+}
+// GameMaker's GUI input helpers historically assumed CSS and backing
+// pixels were identical. The centered pixel canvas deliberately separates them.
+function project(clientX,clientY,rect,width,height){
+  return {x:(clientX-rect.left)*width/rect.width,y:(clientY-rect.top)*height/rect.height};
+}
+function guiPoint(device){
+  device=yyGetInt32(device);
+  var rect=canvas.getBoundingClientRect();
+  var raw=device===0?{x:_vg,y:_wg}:(_yg[device]||{x:0,y:0});
+  return project(raw.x,raw.y,rect,display_get_gui_width(),display_get_gui_height());
+}
+device_mouse_x_to_gui=function(device){return Math.floor(guiPoint(device).x);};
+device_mouse_y_to_gui=function(device){return Math.floor(guiPoint(device).y);};
+// Keep the engine's render-space window dimensions intact, but record the
+// exact fractional CSS scale for world/camera input (not rounded clientWidth).
+var originalBounds=_ag;
+_ag=function(el,bounds){
+  originalBounds(el,bounds);
+  var rect=el.getBoundingClientRect();
+  bounds.scaleX=rect.width/el.width||1;
+  bounds.scaleY=rect.height/el.height||1;
+};
+// Secondary touch devices also need backing coordinates for view hit tests.
+// Keep raw browser coordinates for the native camera unprojection itself.
+_2g.prototype._4g=function(x,y){
+  if(_t3&&canvas){
+    var views=_t3._6g?_t3._8g:_7g;
+    _ag(canvas,_bg);
+    var bx=(x-_bg.left)/_bg.scaleX,by=(y-_bg.top)/_bg.scaleY;
+    for(var i=0;i<views.length;i++){
+      var v=views[i];
+      if(v&&v.visible&&bx>=v._cg&&bx<v._dg&&by>=v._eg&&by<v._fg){
+        this.x=v._gg(x,y);this.y=v._hg(x,y);return;
+      }
+    }
+    this.x=bx;this.y=by;return;
+  }
+  this.x=x;this.y=y;
+};
+// Virtual controls also used the backing width for CSS-space touches.
+// Retain their original key/button handling, using the visible dimensions
+// only during that specific input routine, before the IO manager is created.
+var originalVirtualKeys=_0e3;
+_0e3=function(){
+  if(!canvas)return originalVirtualKeys.apply(this,arguments);
+  var rect=canvas.getBoundingClientRect(),width=window_get_width,height=window_get_height;
+  if(!(rect.width>0&&rect.height>0))return originalVirtualKeys.apply(this,arguments);
+  window_get_width=function(){return rect.width;};
+  window_get_height=function(){return rect.height;};
+  try{return originalVirtualKeys.apply(this,arguments);}
+  finally{window_get_width=width;window_get_height=height;}
+};
+// Make the engine itself use nearest-neighbor sampling. CSS cannot undo
+// interpolation or loss of detail that has already happened in the framebuffer.
+function nearestTextures(){
+  if(typeof _e8!=="undefined"&&_e8&&typeof gpu_set_texfilter==="function"){
+    gpu_set_texfilter(false);
+  }else if(typeof _1a!=="undefined"&&_1a&&typeof _H63==="function"){
+    _x63=false;_H63(_1a,false);
+  }
+}
+// The engine rebinds GPU APIs during initialization; use its actual per-context
+// 2D smoothing helper as well (including newly allocated surfaces).
+if(typeof _H63==="function"){
+  var nativeSmoothing=_H63;
+  _H63=function(ctx,enabled){return nativeSmoothing(ctx,false);};
+}
+// Preserve the native continuous ball tracking, camera translation and zoom.
+// Only adapt the world-view aspect to the framebuffer, never its height.
+var nativeCameraSize=camera_set_view_size;
+camera_set_view_size=function(cam,w,h){
+  if(matchRoom()&&g_pBuiltIn.view_camera&&cam===g_pBuiltIn.view_camera[0]&&w>0&&h>0){
+    var f=viewportFit(true);
+    w=h*f.aspect;
+  }
+  return nativeCameraSize.call(this,cam,w,h);
+};
+rb_fullframe_styles=applyFrame;
+gml_Script_scale_canvas=function(){applyFrame();};
+gml_Script_s_update_poki_scaling=function(){if(typeof global!=="undefined"&&global&&yyGetBool(global.gmlbrowser))applyFrame();};
+gml_Script_s_create_camera=function(_inst,_other){
+  if(!yyGetBool(global.gmlbrowser))return oldCamera.apply(this,arguments);
+  var f=viewportFit(matchRoom());
+  var cameras=GetWithArray(YYASSET_REF(0x00000063));
+  for(var i in cameras){
+    if(!Object.prototype.hasOwnProperty.call(cameras,i)||!cameras[i])continue;
+    var cam=cameras[i];
+    surface_depth_disable(true);
+    // Keep native zoom/tracking and HUD reposition alarms; normalize camera aspect.
+    cam.gmldisplay_width=display_get_width();cam.gmldisplay_height=display_get_height();
+    cam.gmlzoom=2;cam.gmlaspect_ratio=f.aspect;cam.gmlview_width=f.guiWidth;cam.gmlview_height=f.guiHeight;cam.gmlmax_window_scale=f.physicalScale;
+    cam.alarm=__yy_gml_array_check(cam.alarm,2334367499);cam.alarm[__yy_gml_array_check_index_set(0)]=1;
+  }
+  applyFrame();
+};
+// Coalesce Safari toolbar, fullscreen and rotation notifications. Do not
+// resize on a timer, or alter the normal continuous gameplay camera.
+if(ipad){
+  var pendingViewport=false;
+  function refreshViewport(){
+    if(pendingViewport)return;
+    pendingViewport=true;
+    window.requestAnimationFrame(function(){
+      pendingViewport=false;
+      if(typeof canvas!=="undefined"&&canvas&&typeof g_pBuiltIn!=="undefined"&&g_pBuiltIn&&matchRoom())applyFrame();
+    });
+  }
+  window.addEventListener("resize",refreshViewport);
+  window.addEventListener("orientationchange",refreshViewport);
+  window.addEventListener("pageshow",refreshViewport);
+  document.addEventListener("fullscreenchange",refreshViewport);
+  document.addEventListener("webkitfullscreenchange",refreshViewport);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",refreshViewport);
+    window.visualViewport.addEventListener("scroll",refreshViewport);
+  }
+}
+window.RBC27Display={fit:fit,project:project,status:function(){
+  var el=document.getElementById("canvas"),r=el.getBoundingClientRect();
+  return {mode:matchRoom()?"gameplay":"menu",backing:[el.width,el.height],css:[r.width,r.height],offset:[r.left,r.top],viewport:viewportBox(matchRoom()),dpr:window.devicePixelRatio||1,aspect:r.width/r.height,gui:[display_get_gui_width(),display_get_gui_height()],camera:matchRoom()?{width:camera_get_view_width(g_pBuiltIn.view_camera[0]),height:camera_get_view_height(g_pBuiltIn.view_camera[0])}:null};
+}};
+if(mobile){
+  var style=document.createElement("style");
+  style.textContent="#rbc27-landscape-only{display:none;position:fixed;inset:0;z-index:2147483644;background:#2c68ff;color:white;place-items:center;text-align:center;padding:24px;font:700 18px system-ui,sans-serif;touch-action:none}@media(orientation:portrait){#rbc27-landscape-only{display:grid}#canvas{visibility:hidden!important}}";
+  document.head.appendChild(style);
+  var cover=document.createElement("div");
+  cover.id="rbc27-landscape-only";cover.textContent="Rotate your phone to landscape to play RBC27.";
+  document.body.appendChild(cover);
+  ["pointerdown","pointerup","pointermove","touchstart","touchend","touchmove","mousedown","mouseup","click"].forEach(function(type){
+    document.addEventListener(type,function(e){if(e.target===cover)e.stopImmediatePropagation();},true);
+  });
+  function lock(){
+    var o=screen.orientation;if(!o||typeof o.lock!=="function")return;
+    try{Promise.resolve(o.lock("landscape-primary")).catch(function(){});}catch(_){}
+  }
+  function installed(){return navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches||window.matchMedia("(display-mode: fullscreen)").matches;}
+  function fullscreenLock(){if(document.fullscreenElement||document.webkitFullscreenElement||installed())lock();}
+  document.addEventListener("fullscreenchange",fullscreenLock);
+  document.addEventListener("webkitfullscreenchange",fullscreenLock);
+  document.addEventListener("click",function(){if(installed())lock();},{once:true});
+  if(installed())lock();
+}
+})();
     </script>
+    <!-- Restore Android no-touch frame pacing before GameMaker_Init. -->
+    <script type="text/javascript" src="html5game/v2/android-frame-pacing.js?v=20261127-preperf-restore-v3"></script>
+    <!-- Fix 3OT+ shootout possession counting before GameMaker initializes -->
+    <script type="text/javascript" src="html5game/v2/overtime-possession-fix.js"></script>
+    <!-- Restore selected-team Year 1 roster/NIL and use the 2026 calendar -->
+    <script type="text/javascript" src="html5game/v2/dynasty-startup-fix.js?v=20261127-preperf-restore-v3"></script>
+    <!-- Third GameMaker subdivision: D2 custom data and rankings -->
+    <script type="text/javascript" src="html5game/v2/d2-compatibility.js"></script>
+    <!-- Native FBS/FCS/D2 team selection and league navigation -->
+    <script type="text/javascript" src="html5game/v2/d2-selection.js"></script>
+    <!-- Division II regional automatic bids, at-large seeds and final four -->
+    <script type="text/javascript" src="html5game/v2/d2-playoffs.js?v=d2-postseason-20261111"></script>
+    <script type="text/javascript" src="html5game/v2/d2-postseason-ui.js?v=d2-bracket-logos-news-week21-20261112"></script>
+    <!-- Team selection: native clickable buttons with lookup.csv artwork overlay -->
+    <script type="text/javascript" src="html5game/v2/team-button-overlay.js?v=20261127-preperf-restore-v3"></script>
+    <!-- Division-specific schedule rankings and native prematch team-logo backdrops -->
+    <script type="text/javascript" src="html5game/v2/schedule-rankings-and-prematch-logos.js?v=20261127-perf-rollback-v1"></script>
+    <!-- Procedural 22/28-person rosters, defensive roles and ratings -->
+    <script type="text/javascript" src="html5game/v2/roster-overhaul.js?v=20261129-online-even-teams-v1"></script>
+    <script type="text/javascript" src="html5game/v2/recruiting-hours.js?v=20261127-half-stars-v4"></script>
+    <!-- Shared CPU/user defensive presets and coverage behavior -->
+    <script type="text/javascript" src="html5game/v2/defense-rework.js?v=20261127-perf-rollback-v1"></script>
+    <!-- Fixed 11-player offense, hash-aware formations, and pass AI -->
+    <script type="text/javascript" src="html5game/v2/offense-rework.js?v=20261130-stegall-landing-lock-v2"></script>
+    <!-- Faster CPU pass trajectory queries on live defense, same game physics -->
+    <script type="text/javascript" src="html5game/v2/defense-performance.js?v=20261127-preperf-restore-v3"></script>
+    <!-- Targeted stock kickoff pursuit and PAT/FG rush AI fixes -->
+    <script type="text/javascript" src="html5game/v2/special-teams-ai.js?v=20261129-passing-options-v2"></script>
+    <!-- Start kicking-team coverage on kick release, before the catch -->
+    <script type="text/javascript" src="html5game/v2/kickoff-flight-coverage.js?v=20261116-flight"></script>
+    <script type="text/javascript" src="html5game/v2/gameplay-ratings.js?v=20261130-stegall-crosshair-v2"></script>
+    <!-- Equal-footing difficulty rules and per-attribute live-play balancing -->
+    <script type="text/javascript" src="html5game/v2/gameplay-balance-2026.js?v=20261125-manual-lob-v3"></script>
+    <!-- Register corrected Y-depth ordering before GameMaker_Init() -->
+    <script type="text/javascript" src="html5game/v2/player-depth-fix.js"></script>
+    <!-- Helmet overlays: register renderer hooks before GameMaker_Init() -->
+    <script type="text/javascript" src="html5game/helmet/helmet-overlay.js?v=20261116-stutter-fix2"></script>
+    <!-- FBS conference windows and rivalries, loaded before the scheduler -->
+    <script type="text/javascript" src="html5game/v2/schedule-policy.js"></script>
+    <!-- Dynamic season scheduler hooks into GameMaker before initialization -->
+    <script type="text/javascript" src="html5game/v2/dynamic-schedule.js?v=20261127-perf-rollback-v1"></script>
+    <!-- D2 football schedules and the annual FCS showcase series -->
+    <script type="text/javascript" src="html5game/v2/d2-schedule.js"></script>
+    <!-- Install online hooks after every native gameplay/scoreboard patch. -->
+    <script type="text/javascript" src="beta/head2head-gameplay.js?v=20261129-forfeits-v1"></script>
+	
 
-    <script src="html5game/v2/screen-scaling.js"></script>
 
     <!-- Builtin injector for injecting runner path -->
 
 
-    <!-- YES POKI (local shim) -->
-    <script>(function () {
-            function fin(ok) {
-                window.PokiSDK_OK = ok;
-                GameMaker_Init();
-            }
-            window.addEventListener("load", function (_) {
-                if (window.PokiSDK) {
-                    PokiSDK.init().then(function () {
-                        fin(true);
-                    }).catch(function () {
-                        fin(false);
-                    });
-                } else {
-                    window.PokiSDK = null;
-                    fin(false);
-                }
-            });
-        })();
-    </script>
+    <!-- NO POKI -->
+    <!-- <script>window.onload = GameMaker_Init;</script> -->
 
+    <!-- YES POKI -->
+    <!-- Poki start -->
+<!-- Local build: initialize the game without Poki -->
+
+<!-- Local build: bypass Poki advertising while preserving startup APIs -->
+	<script>
+	(function () {
+		const sdk = window.PokiSDK || {};
+
+		// The game calls this during startup, so it must remain available.
+		sdk.getURLParam = sdk.getURLParam || function () {
+			return "";
+		};
+
+		sdk.getLanguage = sdk.getLanguage || function () {
+			return "en";
+		};
+
+		sdk.init = sdk.init || function () {
+			return Promise.resolve();
+		};
+
+		sdk.commercialBreak = function () {
+			return Promise.resolve(false);
+		};
+
+		sdk.rewardedBreak = function () {
+			return Promise.resolve(false);
+		};
+
+		sdk.gameplayStart = sdk.gameplayStart || function () {};
+		sdk.gameplayStop = sdk.gameplayStop || function () {};
+		sdk.gameLoadingStart = sdk.gameLoadingStart || function () {};
+		sdk.gameLoadingProgress = sdk.gameLoadingProgress || function () {};
+		sdk.gameLoadingFinished = sdk.gameLoadingFinished || function () {};
+		sdk.happyTime = sdk.happyTime || function () {};
+		sdk.captureError = sdk.captureError || function () {};
+		sdk.customEvent = sdk.customEvent || function () {};
+
+		window.PokiSDK = sdk;
+		window.PokiSDK_OK = false;
+
+		window.addEventListener("load", function () {
+			let gameStarted = false;
+            const startGame = () => {
+                if (gameStarted) return;
+                gameStarted = true;
+                // Warm the crowd before GameMaker creates match sprites.
+                // Fall back after two seconds if a mobile request hangs.
+                const warmup = Promise.allSettled([
+                    window.RBC27CrowdPreload || Promise.resolve(),
+                    window.RBC27LogoPreload || Promise.resolve(),
+                    window.RBC27CommunityRosterPreload || Promise.resolve()
+                ]);
+                const safeWarmup = Promise.race([warmup,
+                    new Promise(resolve => setTimeout(resolve, 25000))]);
+                const initialize = () => {
+                    GameMaker_Init();
+                    const scorebugMod = document.createElement("script");
+                    scorebugMod.src = "html5game/scorebug.js?v=20261127-preperf-restore-v3";
+                    scorebugMod.onload = () => console.log("[Scorebug] Loaded.");
+                    scorebugMod.onerror = () => console.error("[Scorebug] Failed.");
+                    document.body.appendChild(scorebugMod);
+                };
+                safeWarmup.then(initialize, initialize);
+            };
+
+			// Install the field matchup listener before GameMaker can log the
+			// opening matchup; its script buffers messages while assets initialize.
+			const fieldMod = document.createElement("script");
+			fieldMod.src = "html5game/fields/field-switcher.js?v=20261127-preperf-restore-v3";
+			fieldMod.onload = () => {
+				console.log("[Field] Mod script loaded.");
+				startGame();
+			};
+			fieldMod.onerror = () => {
+				console.error("[Field] Could not load field-switcher.js");
+				startGame();
+			};
+			document.body.appendChild(fieldMod);
+		});
+	})();
+	</script>
+
+    <!-- Poki end -->
 
     <!-- Builtin injector for injecting google analytics code -->
 
 
-    <!-- On-device layout diagnostics (no browser console required). -->
-    <script>
-    (function () {
-        "use strict";
-        if (window.__rbcLayoutDiagnosticsInstalled) return;
-        window.__rbcLayoutDiagnosticsInstalled = true;
-
-        var panel = document.createElement("div");
-        panel.id = "rbc-layout-diagnostics";
-        panel.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:2147483647;font:12px/1.35 monospace;color:#fff;pointer-events:auto;";
-        var toggle = document.createElement("button");
-        toggle.textContent = "LAYOUT DIAG";
-        toggle.style.cssText = "background:#111;color:#fff;border:2px solid #fff;padding:8px;font:bold 12px monospace;";
-        var box = document.createElement("div");
-        box.style.cssText = "display:none;width:min(94vw,560px);max-height:55vh;overflow:auto;background:rgba(0,0,0,.94);border:2px solid #fff;padding:8px;margin-top:4px;box-sizing:border-box;";
-        var status = document.createElement("div");
-        status.textContent = "Take one capture before a match and another after returning to the menu.";
-        status.style.cssText = "margin-bottom:6px;";
-        var actions = document.createElement("div");
-        actions.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;";
-        var capture = document.createElement("button");
-        capture.textContent = "CAPTURE";
-        var copy = document.createElement("button");
-        copy.textContent = "COPY REPORT";
-        var clear = document.createElement("button");
-        clear.textContent = "CLEAR";
-        [capture, copy, clear].forEach(function (b) {
-            b.style.cssText = "background:#222;color:#fff;border:1px solid #aaa;padding:7px;font:bold 11px monospace;";
-            actions.appendChild(b);
-        });
-        var output = document.createElement("textarea");
-        output.readOnly = true;
-        output.setAttribute("aria-label", "Layout diagnostic report");
-        output.style.cssText = "width:100%;height:190px;box-sizing:border-box;background:#080808;color:#9fef9f;border:1px solid #888;font:11px/1.3 monospace;white-space:pre;";
-
-        function safe(fn) {
-            try { var v = fn(); return (v === undefined ? "undefined" : v); }
-            catch (e) { return "ERR:" + (e && e.message ? e.message : String(e)); }
-        }
-        function round(v) {
-            return (typeof v === "number" && isFinite(v)) ? Math.round(v * 100) / 100 : v;
-        }
-        function captureSnapshot() {
-            var canvas = document.getElementById("canvas");
-            var parent = canvas && canvas.parentElement;
-            var rect = canvas ? canvas.getBoundingClientRect() : null;
-            var cs = canvas ? window.getComputedStyle(canvas) : null;
-            var body = window.getComputedStyle(document.body);
-            var html = window.getComputedStyle(document.documentElement);
-            var data = {
-                capturedAt: new Date().toISOString(),
-                viewport: { innerWidth: window.innerWidth, innerHeight: window.innerHeight, dpr: window.devicePixelRatio, visualViewport: window.visualViewport ? { width: round(window.visualViewport.width), height: round(window.visualViewport.height), scale: window.visualViewport.scale, offsetLeft: window.visualViewport.offsetLeft, offsetTop: window.visualViewport.offsetTop } : "unavailable" },
-                screen: { width: screen.width, height: screen.height, availWidth: screen.availWidth, availHeight: screen.availHeight },
-                canvas: canvas ? {
-                    backing: { width: canvas.width, height: canvas.height },
-                    rect: { x: round(rect.x), y: round(rect.y), left: round(rect.left), top: round(rect.top), right: round(rect.right), bottom: round(rect.bottom), width: round(rect.width), height: round(rect.height) },
-                    inlineStyle: canvas.getAttribute("style"),
-                    computed: { position: cs.position, width: cs.width, height: cs.height, left: cs.left, top: cs.top, right: cs.right, bottom: cs.bottom, transform: cs.transform, margin: cs.margin, objectFit: cs.objectFit }
-                } : "canvas missing",
-                parent: parent ? { id: parent.id, className: parent.className, rect: (function(){var r=parent.getBoundingClientRect();return {x:round(r.x),y:round(r.y),width:round(r.width),height:round(r.height)};})(), computedWidth: window.getComputedStyle(parent).width, computedHeight: window.getComputedStyle(parent).height, position: window.getComputedStyle(parent).position, overflow: window.getComputedStyle(parent).overflow } : "no parent",
-                page: { bodyBackground: body.backgroundColor, bodyWidth: body.width, bodyHeight: body.height, bodyPosition: body.position, htmlBackground: html.backgroundColor, htmlWidth: html.width, htmlHeight: html.height, scrollX: window.scrollX, scrollY: window.scrollY },
-                gameMaker: {
-                    guiWidth: safe(function(){return display_get_gui_width();}),
-                    guiHeight: safe(function(){return display_get_gui_height();}),
-                    displayWidth: safe(function(){return display_get_width();}),
-                    displayHeight: safe(function(){return display_get_height();}),
-                    roomWidth: safe(function(){return g_pBuiltIn.room_width;}),
-                    roomHeight: safe(function(){return g_pBuiltIn.room_height;}),
-                    currentRoom: safe(function(){return g_pBuiltIn.get_current_room();}),
-                    applicationSurface: safe(function(){var s=g_pBuiltIn.application_surface;return s ? {width:s.width,height:s.height,id:s.id} : s;}),
-                    camera: safe(function(){var c=g_pBuiltIn.view_camera[0];return {x:camera_get_view_x(c),y:camera_get_view_y(c),width:camera_get_view_width(c),height:camera_get_view_height(c)};}),
-                    cameraObject: safe(function(){var o=instance_find(YYASSET_REF(0x00000063),0);return o ? {displayWidth:o.gmldisplay_width,displayHeight:o.gmldisplay_height,viewWidth:o.gmlview_width,viewHeight:o.gmlview_height,aspectRatio:o.gmlaspect_ratio,maxWindowScale:o.gmlmax_window_scale,zoom:o.gmlzoom} : "camera instance missing";}),
-                    windowSize: safe(function(){return {width:window_get_width(),height:window_get_height()};})
-                }
-            };
-            return JSON.stringify(data, null, 2);
-        }
-        toggle.addEventListener("click", function () {
-            box.style.display = box.style.display === "none" ? "block" : "none";
-        });
-        capture.addEventListener("click", function () {
-            var stamp = output.value ? output.value + "\n\n================ NEXT CAPTURE ================\n\n" : "";
-            output.value = stamp + captureSnapshot();
-            status.textContent = "Captured. Capture once before the match, then again after returning to the menu.";
-            output.scrollTop = output.scrollHeight;
-        });
-        copy.addEventListener("click", function () {
-            output.focus();
-            output.select();
-            var ok = false;
-            try { ok = document.execCommand("copy"); } catch (e) {}
-            status.textContent = ok ? "Report copied. Paste it into this chat." : "Text selected. Use Copy from the iPhone selection menu.";
-        });
-        clear.addEventListener("click", function () {
-            output.value = "";
-            status.textContent = "Cleared. Take a fresh before-match capture.";
-        });
-        actions.appendChild(capture);
-        actions.appendChild(copy);
-        actions.appendChild(clear);
-        box.appendChild(status);
-        box.appendChild(actions);
-        box.appendChild(output);
-        panel.appendChild(toggle);
-        panel.appendChild(box);
-        document.body.appendChild(panel);
-    })();
-    </script>
-
 </body>
+
+<!-- Custom PostBody code is injected here -->
 
 </html>
