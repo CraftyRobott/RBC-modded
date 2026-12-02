@@ -12,7 +12,7 @@ const replyTo = event => {
 
 // Refresh these changed app-shell files during an update without discarding
 // the user's existing 556 MB offline game cache.
-const REFRESH_FILES = ["index.html", "manifest.json", "build/index.html", "build/html5game/fields/field-switcher.js"];
+const REFRESH_FILES = ["index.html", "manifest.json", "build/index.html", "build/html5game/fields/field-switcher.js", "build/html5game/scorebug.js"];
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
