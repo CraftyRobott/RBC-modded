@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "Retro Bowl College",
+  "short_name": "Retro Bowl",
+  "description": "Offline-playable Retro Bowl College",
+  "start_url": "./build/index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#101114"
+}
