@@ -1,6 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 
+<!-- iOS Home Screen guard: send direct game shortcuts to the offline installer. -->
+<script>
+(function(){
+  try {
+    var standalone = (window.navigator && window.navigator.standalone === true) ||
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+    var params = new URLSearchParams(window.location.search);
+    if (standalone && params.get("play") !== "1") {
+      var installer = new URL("../", window.location.href);
+      installer.searchParams.set("install", "1");
+      window.location.replace(installer.href);
+    }
+  } catch (_) {}
+})();
+</script>
+
+
 <!-- Custom PreHead code is injected here -->
 
 <!-- Ad Blocker - Load early to prevent Poki SDK initialization -->
