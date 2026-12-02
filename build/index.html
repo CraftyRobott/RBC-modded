@@ -526,7 +526,7 @@ if(mobile){
 			// Install the field matchup listener before GameMaker can log the
 			// opening matchup; its script buffers messages while assets initialize.
 			const fieldMod = document.createElement("script");
-			fieldMod.src = "html5game/fields/field-switcher.js?v=20261127-preperf-restore-v3";
+			fieldMod.src = "html5game/fields/field-switcher.js?v=20261201-relative-paths-v1";
 			fieldMod.onload = () => {
 				console.log("[Field] Mod script loaded.");
 				startGame();
