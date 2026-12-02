@@ -38,7 +38,7 @@ self.addEventListener("message", event => {
         if (response) {
           cached++;
           const length = Number(response.headers.get("content-length"));
-          bytes += Number.isFinite(length) && length > 0 ? length : 0;
+          bytes += Number.isFinite(length) && length > 0 ? length : (GAME_FILES.find(item => item[0] === path)?.[1] || 0);
         }
       }
       reply({type:"STATUS",cached,total:GAME_FILES.length,bytes,totalBytes:TOTAL_BYTES});
@@ -99,7 +99,7 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const cached = await cache.match(request);
+    const cached = await cache.match(request, {ignoreSearch:true});
     if (cached) return cached;
     try {
       const response = await fetch(request);
